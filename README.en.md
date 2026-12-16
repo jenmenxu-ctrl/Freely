@@ -88,7 +88,7 @@ flowchart LR
 - Grant **Accessibility** and **Screen Recording** permissions to `Freely.app` in **System Settings → Privacy & Security**
 
 ```bash
-git clone https://github.com/3075173040/Freely.git
+git clone https://github.com/jenmenxu-ctrl/Freely.git
 cd Freely
 
 # Build & bundle Freely.app with persistent local signing

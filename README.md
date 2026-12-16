@@ -97,7 +97,7 @@ flowchart LR
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/3075173040/Freely.git
+git clone https://github.com/jenmenxu-ctrl/Freely.git
 cd Freely
 
 # 2. 编译 Swift 客户端与 Release 应用包（建议开启本地持久化签名以免重编掉权限）
