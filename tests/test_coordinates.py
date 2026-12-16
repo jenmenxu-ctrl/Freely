@@ -10,12 +10,12 @@ import asyncio
 
 import pytest
 
-from freefall.brain import Brain, BrainConfig, system_prompt
-from freefall.capture.ring import FrameRing
-from freefall.clock import SessionClock
-from freefall.act.executor import Executor
-from freefall.act.quartz import DryRunBackend
-from freefall.commands import (
+from freely.brain import Brain, BrainConfig, system_prompt
+from freely.capture.ring import FrameRing
+from freely.clock import SessionClock
+from freely.act.executor import Executor
+from freely.act.quartz import DryRunBackend
+from freely.commands import (
     NORM1000,
     PIXELS,
     Command,
@@ -25,13 +25,13 @@ from freefall.commands import (
     parse_all,
     parse_line,
 )
-from freefall.config import Config
-from freefall.decide.fake import FakeDecider
-from freefall.providers import get_provider
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
-from freefall.safety.killswitch import KillSwitch
-from freefall.types import Frame
+from freely.config import Config
+from freely.decide.fake import FakeDecider
+from freely.providers import get_provider
+from freely.providers.fake import FakeProvider
+from freely.safety.gate import SafetyGate
+from freely.safety.killswitch import KillSwitch
+from freely.types import Frame
 
 
 def one(text, w, h, space=NORM1000):
@@ -204,7 +204,7 @@ def test_prompt_names_the_grid_only_for_grid_models():
 
 def test_prompt_uses_menus_by_keyboard_and_its_keys_parse(monkeypatch):
     from types import SimpleNamespace
-    from freefall import platforms
+    from freely import platforms
 
     monkeypatch.setattr(platforms, "sys", SimpleNamespace(platform="darwin"))
     for space in (PIXELS, NORM1000):

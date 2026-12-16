@@ -10,10 +10,10 @@ import asyncio
 
 import pytest
 
-from freefall import instant
-from freefall.commands import Command, Rejected, parse_line, quote
-from freefall.safety.gate import SafetyGate
-from freefall.types import Frame
+from freely import instant
+from freely.commands import Command, Rejected, parse_line, quote
+from freely.safety.gate import SafetyGate
+from freely.types import Frame
 
 MUST_DENY_SCHEME = [
     "file:///Applications/Calculator.app",

@@ -4,9 +4,9 @@ import asyncio
 
 import pytest
 
-from freefall import instant
-from freefall.commands import Command, Rejected, parse_line, quote
-from freefall.safety.gate import SafetyGate
+from freely import instant
+from freely.commands import Command, Rejected, parse_line, quote
+from freely.safety.gate import SafetyGate
 from test_brain import make
 from test_instant import ack, client, send, until
 

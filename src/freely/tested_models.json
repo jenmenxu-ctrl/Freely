@@ -1,0 +1,8 @@
+{
+  "about": "Models that passed the Freely benchmark (item 395). freely models marks them 'tested with Freely'. Add an id only after it passes the benchmark.",
+  "updated": "2026-12-15",
+  "models": {
+    "openrouter": [],
+    "vercel": []
+  }
+}

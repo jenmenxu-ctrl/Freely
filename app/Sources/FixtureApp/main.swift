@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// FixtureApp: a tiny, deterministic target for Freefall's input tests.
+// FixtureApp: a tiny, deterministic target for Freely's input tests.
 // A search field, a Search button, a result label, and a Send button that asks
 // for confirmation. Every control has an accessibility identifier so tests can
 // read state back through AX. It never activates itself, so tests can prove
@@ -154,7 +154,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// `FixtureApp --render out.png [--dark]`: draw the window's content offscreen
 /// (never shown, nothing on screen read) after a search for "invoice", and
 /// write the controls' frames (points, top-left) to out.json. Used by
-/// `freefall-client draw-shots` to put drawings over the fixture in screenshots.
+/// `freely-client draw-shots` to put drawings over the fixture in screenshots.
 func renderFixture(to path: String, dark: Bool) -> Int32 {
     _ = NSApplication.shared
     let model = FixtureModel()
@@ -174,8 +174,13 @@ func renderFixture(to path: String, dark: Bool) -> Int32 {
                                      bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                                      colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return 1 }
     rep.size = size
-    NSAppearance.current = appearance
-    view.cacheDisplay(in: view.bounds, to: rep)
+    if let appearance {
+        appearance.performAsCurrentDrawingAppearance {
+            view.cacheDisplay(in: view.bounds, to: rep)
+        }
+    } else {
+        view.cacheDisplay(in: view.bounds, to: rep)
+    }
     guard let png = rep.representation(using: .png, properties: [:]) else { return 1 }
     var frames: [String: [Double]] = [:]
     func walk(_ v: NSView) {

@@ -23,9 +23,9 @@ HOST: str | None = None
 
 def as_brain_host(monkeypatch, platform: str) -> None:
     """Make the brain read key names and its own OS as on `platform`."""
-    import freefall.act.keys as keys
-    import freefall.brain.prompt as prompt
-    import freefall.platforms as platforms
+    import freely.act.keys as keys
+    import freely.brain.prompt as prompt
+    import freely.platforms as platforms
 
     name = SYS_PLATFORM[platform]
     monkeypatch.setattr(sys.modules[__name__], "HOST", platform)
@@ -37,6 +37,6 @@ def as_brain_host(monkeypatch, platform: str) -> None:
 
 def reads_windows_keys() -> bool:
     """Does the brain read key names like a Windows brain right now?"""
-    import freefall.act.keys as keys
+    import freely.act.keys as keys
 
     return keys.sys.platform == "win32"

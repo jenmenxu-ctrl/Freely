@@ -90,6 +90,7 @@ flowchart LR
 - **构建工具**：Xcode Command Line Tools（`xcode-select --install`）与 Swift 工具链
 - **运行环境**：Python 3.11+（推荐 3.13）及 `uv` / `pip`
 - **系统权限**：需在「系统设置 → 隐私与安全性」中为 `Freely.app` 开启 **辅助功能** 与 **屏幕录制** 权限（语音输入另需 **麦克风**）
+- **开箱体验**：首次启动会在桌面自动生成一个直达快捷方式方便查找，并支持菜单栏与设置页一键开启「登录时打开 Freely」开机自启
 
 ---
 
@@ -100,21 +101,23 @@ flowchart LR
 git clone https://github.com/jenmenxu-ctrl/Freely.git
 cd Freely
 
-# 2. 编译 Swift 客户端与 Release 应用包（建议开启本地持久化签名以免重编掉权限）
-FREEFALL_LOCAL_SIGN=1 ./app/scripts/bundle.sh
+# 2. 一键创建 Python 虚拟环境、安装大脑与语音依赖、写入配置并编译签名 Freely.app
+#    （FREELY_LOCAL_SIGN=1 会创建本机持久签名证书，后续重编不会丢失辅助功能与录屏权限）
+FREELY_LOCAL_SIGN=1 ./scripts/install.sh
 
-# 3. 安装 Python 大脑服务依赖
-python3 -m pip install -e .
+# 3. 安装到「应用程序」并启动
+ditto app/build/Freely.app /Applications/Freely.app
+open -a /Applications/Freely.app
 ```
 
 如需单独启动或调试 Python 大脑后端，并在本地运行测试套件：
 
 ```bash
 # 启动大脑服务（默认监听 127.0.0.1:8766，中文语音识别）
-python3 -m freefall.cli serve --host 127.0.0.1 --port 8766 --stt-language zh
+python3 -m freely.cli serve --host 127.0.0.1 --port 8766 --stt-language zh
 
 # 运行 Swift 核心单元测试
-cd app && swift test --filter "FreefallCoreTests|BrainProcessTests|KeychainDraftTests"
+cd app && swift test --filter "FreelyCoreTests|BrainProcessTests|KeychainDraftTests"
 
 # 运行 Python 回归测试
 PYTHONPATH=. pytest tests/test_guards.py tests/test_commands.py tests/test_brain.py
@@ -127,11 +130,11 @@ PYTHONPATH=. pytest tests/test_guards.py tests/test_commands.py tests/test_brain
 ```text
 Freely/
 ├── app/                         # macOS 原生客户端（Swift / AppKit / SwiftUI）
-│   ├── Sources/FreefallCore/    # 指令语法解析、事件规划、坐标映射、多语言本地化
-│   ├── Sources/FreefallClient/  # 截屏采集、AX/HID 执行器、144Hz 虚拟指针浮层、微信视觉定位
-│   ├── Sources/FreefallApp/     # 菜单栏主程序、胶囊命令框、设置双栏界面与快捷键管理
+│   ├── Sources/FreelyCore/    # 指令语法解析、事件规划、坐标映射、多语言本地化
+│   ├── Sources/FreelyClient/  # 截屏采集、AX/HID 执行器、144Hz 虚拟指针浮层、微信视觉定位
+│   ├── Sources/FreelyApp/     # 菜单栏主程序、胶囊命令框、设置双栏界面与快捷键管理
 │   └── scripts/bundle.sh        # Release 打包、内置大脑捆绑与本地签名脚本
-├── src/freefall/                # Python 大脑协调端与安全门控
+├── src/freely/                # Python 大脑协调端与安全门控
 │   ├── brain/                   # 视觉理解主循环、提示词模板、防重刷状态机
 │   ├── server/                  # WebSocket 会话调度、微信防发错人与纯文字朋友圈长按升级
 │   ├── providers/               # 本地 OpenAI 兼容模型与各大云端模型适配器
@@ -145,7 +148,7 @@ Freely/
 
 ## 安全与隐私承诺
 
-- **本地优先**：屏幕截图帧、会话历史、`~/.freefall/` 下的本地配置与钥匙串密钥默认全部留在本机处理，除非你主动切换到远程云端接口。
+- **本地优先**：屏幕截图帧、会话历史、`~/.freely/` 下的本地配置与钥匙串密钥默认全部留在本机处理，除非你主动切换到远程云端接口。
 - **实时刹车**：任何时候连续按下两次 `Esc`、长按鼠标中键或物理移动鼠标触发急停，都会立刻中止后续全部操作并释放按键状态。
 - **高危动作必拦截**：发送消息、删除文件、付款提交或密码输入等不可逆操作均有规则与模型双层把关，未经你点击确认绝不越权放行。
 

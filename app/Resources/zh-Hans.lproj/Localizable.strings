@@ -1,8 +1,7 @@
-/* Freefall interface, Simplified Chinese. Keys are the English source copy. */
+/* Freely interface, Simplified Chinese. Keys are the English source copy. */
 
 /* Menu bar and app menu */
 "Check for Updates…" = "检查更新…";
-"Quit Freefall" = "退出 Freely";
 "Edit" = "编辑";
 "Undo" = "撤销";
 "Redo" = "重做";
@@ -11,24 +10,21 @@
 "Paste" = "粘贴";
 "Select All" = "全选";
 "Settings…" = "设置…";
-"Go back to Freefall %@" = "回退到 Freely %@";
+"Go back to Freely %@" = "回退到 Freely %@";
 "Settings" = "设置";
 "History" = "历史";
-"Freefall command box" = "Freely 命令框";
-"What Freefall sends" = "Freely 会发送什么";
-"Freefall: hold %@ to talk. Not sending anything." = "Freely：按住 %@ 说话，当前不会发送任何内容。";
 "%@. Hold %@ to talk." = "%@。按住 %@ 说话。";
 
 /* Modes and popover */
-"Dry-run" = "试运行";
-"Background" = "后台";
-"Drive" = "驾驶";
-"Guide" = "引导";
-"Shows what it would do. Nothing is clicked." = "展示它打算怎么做，不会点击任何东西。";
-"Acts in your apps while you keep working. Your pointer stays put." = "在你的 App 里操作，你可以继续工作，指针不会移动。";
-"Uses your real mouse and keyboard. Move to take over." = "使用真实的鼠标和键盘。移动鼠标即可接管。";
-"Explains, points and draws. You do the clicking; it never acts." = "讲解、指向并绘制。由你来点击，它不会动手。";
-"Turn on Allow Drive mode in Settings first" = "请先在设置中开启“允许驾驶模式”";
+"Dry-run" = "指引";
+"Background" = "协同";
+"Drive" = "自主";
+"Guide" = "指引";
+"Shows what it would do. Nothing is clicked." = "只做规划、画圈标注和步骤指引，绝不替你点击操作。";
+"Acts in your apps while you keep working. Your pointer stays put." = "后台用虚拟指针协同干活，不抢占你的实体鼠标，彼此互不打扰。";
+"Uses your real mouse and keyboard. Move to take over." = "直接接管实体鼠标和键盘全权操作，移动鼠标或双击 Esc 随时接管。";
+"Explains, points and draws. You do the clicking; it never acts." = "只做规划、画圈标注和步骤指引，绝不替你点击操作。";
+"Turn on Allow Drive mode in Settings first" = "请先在「设置 → 安全」中开启“允许自主模式”";
 "Not connected" = "未连接";
 "Connecting" = "正在连接";
 "Not reachable" = "无法连接";
@@ -37,7 +33,6 @@
 "Other models" = "其他模型";
 "Stop listening" = "停止聆听";
 "Talk" = "说话";
-"Ask Freefall to do something" = "让 Freely 做点什么";
 "Hold" = "按住";
 "to talk from any app" = "可在任意 App 中说话";
 "OK" = "好";
@@ -81,7 +76,6 @@
 "Waited for you" = "等待你操作";
 "waited %.1f s for you" = "等待你 %.1f 秒";
 "See" = "查看";
-"Send" = "发送";
 "Think" = "思考";
 "Act" = "执行";
 "App" = "App";
@@ -99,7 +93,7 @@
 "I understand" = "我明白了";
 "Use Private mode instead" = "改用隐私模式";
 "Share the whole screen" = "共享整个屏幕";
-"Before Freefall starts" = "Freely 启动前";
+"Before Freely starts" = "Freely 启动前";
 
 /* Companion states, toggles and app state */
 "Listening" = "聆听中";
@@ -111,7 +105,7 @@
 "Done" = "完成";
 "on" = "开";
 "off" = "关";
-"Hi, I'm Freefall. Hold the talk keys and tell me what to do." = "你好，我是 Freely。按住说话键，告诉我你想做什么。";
+"Hi, I'm Freely. Hold the talk keys and tell me what to do." = "你好，我是 Freely。按住说话键，告诉我你想做什么。";
 "Enter a valid ws:// or wss:// address in Settings > Brain." = "请在“设置 > 大脑”中填写有效的 ws:// 或 wss:// 地址。";
 "Starting the brain" = "正在启动大脑";
 "No brain to talk to: Live is off" = "没有可连接的大脑，实时模式已关闭";
@@ -150,7 +144,6 @@
 "Voice" = "语音";
 "Models" = "模型";
 "Safety" = "安全";
-"Shortcuts" = "快捷键";
 "Privacy" = "隐私";
 "About" = "关于";
 "Behaviour" = "行为";
@@ -162,7 +155,6 @@
 "What the model sees" = "模型能看到什么";
 "Permissions" = "权限";
 "Keys" = "按键";
-"Speech to text" = "语音转文字";
 "Spoken replies" = "语音朗读";
 "Startup" = "启动";
 "Memory" = "记忆";
@@ -176,7 +168,7 @@
 "Careful waits for the screen to settle after every step." = "谨慎模式会在每一步后等屏幕稳定下来。";
 "Show the buddy" = "显示伙伴";
 "Follow my cursor when idle" = "空闲时跟随我的光标";
-"Let Freefall draw on my screen" = "允许 Freely 在我的屏幕上绘制";
+"Let Freely draw on my screen" = "允许 Freely 在我的屏幕上绘制";
 "Boxes, arrows, numbered steps, notes and written answers. Esc clears them; click one to dismiss it." = "方框、箭头、编号步骤、笔记和文字回答。按 Esc 清除；点击可关闭。";
 "Let the model see its drawings" = "允许模型看到它的绘制内容";
 "On: the drawings are in the screenshots, so the model can check where it drew. Private mode never includes them." = "开启后绘制内容会出现在截图中，模型可以检查自己画在哪里。隐私模式不会包含这些内容。";
@@ -189,14 +181,14 @@
 
 /* Settings: Safety */
 "Ask before sending, deleting, paying or entering a password" = "在发送、删除、付款或输入密码前询问";
-"Everything else runs without asking. Off: Freefall never asks." = "其他操作直接执行。关闭后 Freely 从不询问。";
+"Everything else runs without asking. Off: Freely never asks." = "其他操作直接执行。关闭后 Freely 从不询问。";
 "Countdown" = "倒计时";
-"How long a confirmation waits. If you don't choose Now, Freefall does not do it." = "确认要等多久。如果你没有选择“现在”，Freely 就不会执行。";
-"Allow Drive mode" = "允许驾驶模式";
-"Drive uses your real mouse and keyboard. Press Esc twice to stop." = "驾驶模式会使用真实的鼠标和键盘。按两下 Esc 停止。";
+"How long a confirmation waits. If you don't choose Now, Freely does not do it." = "确认要等多久。如果你没有选择“现在”，Freely 就不会执行。";
+"Allow Drive mode" = "允许自主模式";
+"Drive uses your real mouse and keyboard. Press Esc twice to stop." = "自主模式会直接使用你的实体鼠标和键盘，连按两次 Esc 可立即停止。";
 "Esc twice, always on" = "两下 Esc，始终开启";
 "Pointer tolerance" = "指针容差";
-"Used in Drive and Dry-run." = "用于驾驶和试运行模式。";
+"Used in Drive and Dry-run." = "用于自主模式和指引模式。";
 "Sensitive" = "灵敏";
 "Standard" = "标准";
 "Assistive" = "辅助";
@@ -206,7 +198,7 @@
 
 /* Settings: Brain and models */
 "Start the brain automatically" = "自动启动大脑";
-"When nothing answers at a local brain URL, Freefall starts one with your model and keys." = "本地大脑地址没有响应时，Freely 会用你的模型和密钥启动一个。";
+"When nothing answers at a local brain URL, Freely starts one with your model and keys." = "本地大脑地址没有响应时，Freely 会用你的模型和密钥启动一个。";
 "Provider and model" = "服务商与模型";
 "Connected" = "已连接";
 "Key" = "密钥";
@@ -215,15 +207,15 @@
 "Paste the key" = "粘贴密钥";
 "Save" = "保存";
 "Could not save to Keychain. Try again." = "无法保存到钥匙串，请重试。";
-"Keys stay in your login Keychain. Freefall hands the selected model's key (and the OpenAI key, for voice) only to the brain it starts on this Mac, as that process's environment: never over the network, never to files or logs. Saving a key or changing the model restarts that brain. A brain you start yourself, or a remote one, uses its own environment." = "密钥保存在你的登录钥匙串中。Freely 只会把所选模型的密钥（以及语音用的 OpenAI 密钥）作为进程环境变量交给它在这台 Mac 上启动的大脑：不会通过网络发送，也不会写入文件或日志。保存密钥或更换模型会重启该大脑。你自己启动的大脑或远程大脑使用它自己的环境。";
+"Keys stay in your login Keychain. Freely hands the selected model's key (and the OpenAI key, for voice) only to the brain it starts on this Mac, as that process's environment: never over the network, never to files or logs. Saving a key or changing the model restarts that brain. A brain you start yourself, or a remote one, uses its own environment." = "密钥保存在你的登录钥匙串中。Freely 只会把所选模型的密钥（以及语音用的 OpenAI 密钥）作为进程环境变量交给它在这台 Mac 上启动的大脑：不会通过网络发送，也不会写入文件或日志。保存密钥或更换模型会重启该大脑。你自己启动的大脑或远程大脑使用它自己的环境。";
 
 /* Settings: Privacy */
 "Share" = "共享";
 "Whole screen" = "整个屏幕";
 "Private mode: one app" = "隐私模式：单个 App";
-"Every window on the display you are using streams to the model while Freefall runs, plus your voice and the text of the app you are using." = "Freely 运行时，你正在使用的显示器上的所有窗口都会发送给模型，还包括你的声音以及你正在使用的 App 的文字。";
-"Only that app's windows are sent; everything else is blacked out, and Freefall reads and acts in that app only." = "只发送该 App 的窗口；其他内容会涂黑，Freely 也只会在该 App 中读取和操作。";
-"Let the model see Freefall" = "允许模型看到 Freely";
+"Every window on the display you are using streams to the model while Freely runs, plus your voice and the text of the app you are using." = "Freely 运行时，你正在使用的显示器上的所有窗口都会发送给模型，还包括你的声音以及你正在使用的 App 的文字。";
+"Only that app's windows are sent; everything else is blacked out, and Freely reads and acts in that app only." = "只发送该 App 的窗口；其他内容会涂黑，Freely 也只会在该 App 中读取和操作。";
+"Let the model see Freely" = "允许模型看到 Freely";
 "Off: the buddy, pills and popover are hidden from screen capture." = "关闭后，伙伴、状态条和浮窗不会出现在屏幕截图中。";
 "Screen Recording" = "屏幕录制";
 "Accessibility" = "辅助功能";
@@ -248,8 +240,7 @@
 "The microphone opens while you hold the talk keys, and stays open while Live is on. A chosen microphone that is unplugged falls back to the system default." = "按住说话键时麦克风会打开，实时模式开启期间会一直保持打开。选定的麦克风被拔掉后会回退到系统默认。";
 "Voice stays on this Mac" = "语音留在这台 Mac";
 "Your speech is turned into text by a Whisper server on this Mac (%@), never sent to a cloud service. The text of your request still goes to the model you picked. Live mode stays off while this is on, because it streams your voice to its model. Set up the server once: the README section Voice that stays on your Mac." = "你的语音由这台 Mac 上的 Whisper 服务（%@）转成文字，不会发送到云端。请求的文字仍会发送给你选择的模型。开启此项时实时模式会保持关闭，因为实时模式会把你的声音流式发送给它的模型。服务器只需设置一次：见 README 的“Voice that stays on your Mac”一节。";
-"Language" = "语言";
-"The language you speak. It goes to speech to text and tells the model how to read your request. Applies to the brain Freefall starts." = "你所说的语言。它会用于语音转文字，并告诉模型如何理解你的请求。仅对 Freely 启动的大脑生效。";
+"The language you speak. It goes to speech to text and tells the model how to read your request. Applies to the brain Freely starts." = "你所说的语言。它会用于语音转文字，并告诉模型如何理解你的请求。仅对 Freely 启动的大脑生效。";
 "Detect automatically" = "自动检测";
 "English" = "英语";
 "Spanish" = "西班牙语";
@@ -277,16 +268,16 @@
 "Needs an OpenAI key (Settings > Models). Until then replies are spoken on this Mac." = "需要 OpenAI 密钥（设置 > 模型）。在此之前回答会在这台 Mac 上朗读。";
 
 /* Settings: Startup, Memory, Notes, About */
-"Open Freefall at login" = "登录时打开 Freely";
+"Open Freely at login" = "登录时打开 Freely";
 "Check for updates once a day" = "每天检查一次更新";
-"Asks GitHub for a newer signed release and only tells you; nothing downloads without your OK. Off: Freefall checks only when you pick Check for Updates in the menu-bar icon's right-click menu." = "向 GitHub 查询是否有更新的签名版本，只做提示；未经你同意不会下载任何内容。关闭后，Freely 只会在你从菜单栏图标右键菜单选择“检查更新”时检查。";
+"Asks GitHub for a newer signed release and only tells you; nothing downloads without your OK. Off: Freely checks only when you pick Check for Updates in the menu-bar icon's right-click menu." = "向 GitHub 查询是否有更新的签名版本，只做提示；未经你同意不会下载任何内容。关闭后，Freely 只会在你从菜单栏图标右键菜单选择“检查更新”时检查。";
 "Remember my recent tasks and preferences" = "记住我最近的任务和偏好";
-"Kept only on this Mac in ~/.freefall/memory.json (readable by you alone). A short summary goes to the model you picked with each request, so it plans with your context. Nothing else leaves the Mac." = "只保存在这台 Mac 的 ~/.freefall/memory.json 中（仅你可读）。每次请求会把你所选模型的简短摘要发过去，让它结合你的上下文做计划。其他内容不会离开这台 Mac。";
+"Kept only on this Mac in ~/.freely/memory.json (readable by you alone). A short summary goes to the model you picked with each request, so it plans with your context. Nothing else leaves the Mac." = "只保存在这台 Mac 的 ~/.freely/memory.json 中（仅你可读）。每次请求会把你所选模型的简短摘要发过去，让它结合你的上下文做计划。其他内容不会离开这台 Mac。";
 "Nothing remembered yet." = "还没有记住任何内容。";
 "Preference" = "偏好";
 "Task" = "任务";
 "Clear memory" = "清除记忆";
-"Instructions the model follows in one app only, such as how to sign emails in your mail app. An app's notes are sent only with requests while that app is the one Freefall works in or the one in front, never for other apps. They never turn confirmations off." = "模型只在某个 App 中遵循的说明，例如在你的邮件 App 里如何署名。只有当 Freely 正在该 App 中工作或该 App 位于前台时，笔记才会随请求发送，绝不会发给其他 App。笔记也不会关闭确认提示。";
+"Instructions the model follows in one app only, such as how to sign emails in your mail app. An app's notes are sent only with requests while that app is the one Freely works in or the one in front, never for other apps. They never turn confirmations off." = "模型只在某个 App 中遵循的说明，例如在你的邮件 App 里如何署名。只有当 Freely 正在该 App 中工作或该 App 位于前台时，笔记才会随请求发送，绝不会发给其他 App。笔记也不会关闭确认提示。";
 "Notes are off in the brain's config (app_notes = false), so none are sent." = "大脑配置中关闭了笔记（app_notes = false），因此不会发送任何笔记。";
 "Remove" = "移除";
 "Choose a running app" = "选择一个正在运行的 App";
@@ -305,7 +296,7 @@
 "What is sent" = "发送内容";
 "Modes" = "模式";
 "First try" = "初次尝试";
-"Say what you want done.\nFreefall sees your screen and does it." = "告诉我你想做什么。\nFreely 会看你的屏幕并完成它。";
+"Say what you want done.\nFreely sees your screen and does it." = "告诉我你想做什么。\nFreely 会看你的屏幕并完成它。";
 "Six short steps. Change anything later in Settings." = "六个简短步骤。之后可在设置中随时更改。";
 "Get started" = "开始使用";
 "Continue" = "继续";
@@ -325,7 +316,7 @@
 "It plans every step. Each option says who gets your data." = "它负责规划每一步。每个选项都会说明谁将收到你的数据。";
 "What is sent, and to whom" = "发送什么，发给谁";
 "Nothing leaves your Mac until you agree." = "在你同意之前，任何内容都不会离开这台 Mac。";
-"Let Freefall see, hear and act" = "让 Freely 看、听并操作";
+"Let Freely see, hear and act" = "让 Freely 看、听并操作";
 "Each one opens the right page in System Settings." = "每一项都会打开系统设置中的对应页面。";
 "Talk to it" = "和它说话";
 "Answers appear written on screen. Speaking them is up to you." = "回答会以文字显示在屏幕上。是否朗读由你决定。";
@@ -346,18 +337,16 @@
 "Demo model" = "演示模型";
 "Key saved in Keychain" = "密钥已保存在钥匙串";
 "Replace key" = "替换密钥";
-"Install Ollama and pull the model once. Freefall never downloads it for you." = "先安装 Ollama 并拉取一次模型。Freely 不会替你下载。";
+"Install Ollama and pull the model once. Freely never downloads it for you." = "先安装 Ollama 并拉取一次模型。Freely 不会替你下载。";
 "Just looking? Use the Demo model" = "只是看看？使用演示模型";
 "Paste your %@ key" = "粘贴你的 %@ 密钥";
 "Save key" = "保存密钥";
 "Get one at %@. Kept as %@ in your login Keychain." = "在 %@ 获取。以 %@ 保存在你的登录钥匙串中。";
-"Provider" = "服务商";
-"Model name" = "模型名称";
 "Data stays on this Mac" = "数据留在这台 Mac 上";
 "Data goes to %@" = "数据会发送给 %@";
 "Demo runs on this Mac and never acts. It shows a plan and where it would act. Pick a real model to get work done." = "演示模型在这台 Mac 上运行，从不实际操作。它只展示计划以及会在哪里操作。选择真实模型来完成工作。";
 "Not now? Continue, and turn them on later in Settings > Privacy." = "暂时不？继续即可，之后可在“设置 > 隐私”中开启。";
-"Turn on Freefall in Privacy & Security > Microphone." = "请在“隐私与安全性 > 麦克风”中开启 Freely。";
+"Turn on Freely in Privacy & Security > Microphone." = "请在“隐私与安全性 > 麦克风”中开启 Freely。";
 "Your Mac restricts microphone access." = "你的 Mac 限制了麦克风访问。";
 "Allowed" = "已允许";
 "Not yet" = "尚未";
@@ -385,14 +374,14 @@
 "Practice: %@" = "练习：%@";
 "Or try a dry run on your own screen" = "或者在你自己的屏幕上试运行";
 "Or try “%@” on your screen" = "或者在你的屏幕上试试“%@”";
-"Dry run: Freefall looks and plans on your real screen, and clicks nothing. Uses the model you picked." = "试运行：Freely 会在你的真实屏幕上查看并规划，不会点击。使用你选择的模型。";
-"Starts Freefall when you log in" = "登录时启动 Freely";
+"Dry run: Freely looks and plans on your real screen, and clicks nothing. Uses the model you picked." = "试运行：Freely 会在你的真实屏幕上查看并规划，不会点击。使用你选择的模型。";
+"Starts Freely when you log in" = "登录时启动 Freely";
 "Remember my recent tasks" = "记住我最近的任务";
 "Kept on this Mac. A short summary goes with each request." = "保存在这台 Mac 上。每次请求会附带一小段摘要。";
 "Memory of your recent tasks and stated preferences" = "记住你最近的任务和说明过的偏好";
 "You can change all of this in Settings." = "所有这些都可以在设置中更改。";
-"Open Freefall any time from its menu-bar icon, or open the app again from Finder." = "随时可以从菜单栏图标打开 Freely，或从访达再次打开这个 App。";
-"opens Freefall from any app, even when its menu-bar icon is hidden." = "可在任意 App 中打开 Freely，即使菜单栏图标被隐藏。";
+"Open Freely any time from its menu-bar icon, or open the app again from Finder." = "随时可以从菜单栏图标打开 Freely，或从访达再次打开这个 App。";
+"opens Freely from any app, even when its menu-bar icon is hidden." = "可在任意 App 中打开 Freely，即使菜单栏图标被隐藏。";
 "Planning on your screen" = "正在你的屏幕上做计划";
 "Ran instantly. Dry run, nothing moved." = "已即时完成。试运行，没有移动任何东西。";
 "Planned %d step. Nothing was clicked." = "计划了 %d 步。没有点击任何东西。";
@@ -407,15 +396,14 @@
 "%@ (%@ model)" = "%@（%@ 模型）";
 "the Ollama server at %@" = "位于 %@ 的 Ollama 服务";
 ", " = "、";
-" and " = " 和 ";
-"Freefall reads your screen, your voice and the text of the app you are using on this Mac only, while it is running." = "Freely 只在运行时于这台 Mac 上读取你的屏幕、声音和正在使用的 App 的文字。";
-"Freefall sends your screen and the text of the app you are using to %@, while it is running. Your voice stays on this Mac." = "Freely 运行时会把你的屏幕和正在使用的 App 的文字发送给 %@。你的声音留在这台 Mac 上。";
-"Freefall sends your screen, your voice and the text of the app you are using to %@, while it is running." = "Freely 运行时会把你的屏幕、声音和正在使用的 App 的文字发送给 %@。";
+"Freely reads your screen, your voice and the text of the app you are using on this Mac only, while it is running." = "Freely 只在运行时于这台 Mac 上读取你的屏幕、声音和正在使用的 App 的文字。";
+"Freely sends your screen and the text of the app you are using to %@, while it is running. Your voice stays on this Mac." = "Freely 运行时会把你的屏幕和正在使用的 App 的文字发送给 %@。你的声音留在这台 Mac 上。";
+"Freely sends your screen, your voice and the text of the app you are using to %@, while it is running." = "Freely 运行时会把你的屏幕、声音和正在使用的 App 的文字发送给 %@。";
 "; your voice stays on this Mac" = "；你的声音留在这台 Mac 上";
 "Notes for one app stay on this Mac: the model you picked runs here." = "单个 App 的笔记留在这台 Mac 上：你选择的模型就在本机运行。";
-"Notes for one app go to %@ with requests while that app is the one Freefall works in or the one in front." = "当 Freely 正在该 App 中工作或该 App 位于前台时，单个 App 的笔记会随请求发送给 %@。";
-"Memory is on: your requests also carry a short list of your recent tasks and stated preferences, kept only on this Mac in ~/.freefall." = "记忆已开启：你的请求还会附带最近任务和已说明偏好的简短列表，只保存在这台 Mac 的 ~/.freefall 中。";
-"Memory is on: your recent tasks and stated preferences stay on this Mac in ~/.freefall." = "记忆已开启：你最近的任务和已说明的偏好只保存在这台 Mac 的 ~/.freefall 中。";
+"Notes for one app go to %@ with requests while that app is the one Freely works in or the one in front." = "当 Freely 正在该 App 中工作或该 App 位于前台时，单个 App 的笔记会随请求发送给 %@。";
+"Memory is on: your requests also carry a short list of your recent tasks and stated preferences, kept only on this Mac in ~/.freely." = "记忆已开启：你的请求还会附带最近任务和已说明偏好的简短列表，只保存在这台 Mac 的 ~/.freely 中。";
+"Memory is on: your recent tasks and stated preferences stay on this Mac in ~/.freely." = "记忆已开启：你最近的任务和已说明的偏好只保存在这台 Mac 的 ~/.freely 中。";
 "New since you last agreed: %@." = "你上次同意后新增：%@。";
 "Private mode sends only the windows of one app you pick." = "隐私模式只发送你选择的一个 App 的窗口。";
 "Private: no app picked" = "隐私模式：未选择 App";
@@ -436,20 +424,20 @@
 "This is the Demo model. It is a scripted demo: it shows a plan and where it would act, but it never clicks or types. Pick a real model to get work done." = "这是演示模型。它是一段预设演示：会展示计划和将要操作的位置，但从不点击或输入。请选择真实模型来完成工作。";
 "%@ needs a key before it can work." = "%@ 需要先填写密钥才能工作。";
 "Use my ChatGPT plan" = "使用我的 ChatGPT 订阅";
-"You are signed in to ChatGPT in the Codex CLI, so Freefall can use that plan with no API key." = "你已在 Codex CLI 中登录 ChatGPT，因此 Freely 无需 API 密钥即可使用该订阅。";
+"You are signed in to ChatGPT in the Codex CLI, so Freely can use that plan with no API key." = "你已在 Codex CLI 中登录 ChatGPT，因此 Freely 无需 API 密钥即可使用该订阅。";
 "Use %@" = "使用 %@";
 "Your %@ key is already saved." = "你的 %@ 密钥已保存。";
 "Pick a real model" = "选择真实模型";
 "Paste it in Settings > Models, or pick another model." = "请在“设置 > 模型”中粘贴，或选择其他模型。";
-"Plans with your ChatGPT plan through the Codex CLI you signed in with. No API key; Freefall only runs the CLI and never reads your Codex sign-in." = "通过你已登录的 Codex CLI，使用你的 ChatGPT 订阅做规划。不需要 API 密钥；Freely 只运行 CLI，绝不会读取你的 Codex 登录信息。";
+"Plans with your ChatGPT plan through the Codex CLI you signed in with. No API key; Freely only runs the CLI and never reads your Codex sign-in." = "通过你已登录的 Codex CLI，使用你的 ChatGPT 订阅做规划。不需要 API 密钥；Freely 只运行 CLI，绝不会读取你的 Codex 登录信息。";
 "Checking for the Codex CLI" = "正在检查 Codex CLI";
 "Codex CLI not found. Install it, then run codex login in Terminal." = "未找到 Codex CLI。请安装后在终端运行 codex login。";
 "Codex CLI found, signed in with ChatGPT." = "已找到 Codex CLI，并已登录 ChatGPT。";
 "Codex is signed in with an API key, not a ChatGPT plan. Run codex login and pick ChatGPT." = "Codex 使用的是 API 密钥登录，而不是 ChatGPT 订阅。请运行 codex login 并选择 ChatGPT。";
 "Codex CLI found but not signed in. Run codex login in Terminal." = "已找到 Codex CLI，但尚未登录。请在终端运行 codex login。";
 "Codex CLI found; could not tell if it is signed in." = "已找到 Codex CLI，但无法判断是否已登录。";
-"Approve Freefall in System Settings > General > Login Items." = "请在“系统设置 > 通用 > 登录项”中允许 Freely。";
-"Available once Freefall runs as an app from its bundle." = "从 App 包运行时可用。";
+"Approve Freely in System Settings > General > Login Items." = "请在“系统设置 > 通用 > 登录项”中允许 Freely。";
+"Available once Freely runs as an app from its bundle." = "从 App 包运行时可用。";
 "Could not turn on launch at login." = "无法开启登录时启动。";
 "Could not turn off launch at login." = "无法关闭登录时启动。";
 "One key for many models: openrouter.ai/keys" = "一个密钥接入多种模型：openrouter.ai/keys";
@@ -457,14 +445,14 @@
 "Uses your own Codex CLI (codex login), no API key" = "使用你自己的 Codex CLI（codex login），不需要 API 密钥";
 "A scripted model for a first look: no key, no network" = "用于初次体验的预设模型：不需要密钥，不联网";
 "Using the brain already running at %@." = "正在使用已在 %@ 运行的大脑。";
-"Your %@ key is saved in Freefall, but this brain was started outside the app and uses its own environment (%@)." = "你的 %@ 密钥已保存在 Freely 中，但这个大脑是在 App 外启动的，使用它自己的环境（%@）。";
-"Freefall's built-in brain is damaged. Download Freefall again and replace the app." = "Freely 内置大脑已损坏。请重新下载 Freely 并替换 App。";
-"The brain's Python setup is incomplete. In the Freefall folder, run: make app" = "大脑的 Python 环境不完整。请在 Freely 文件夹中运行：make app";
+"Your %@ key is saved in Freely, but this brain was started outside the app and uses its own environment (%@)." = "你的 %@ 密钥已保存在 Freely 中，但这个大脑是在 App 外启动的，使用它自己的环境（%@）。";
+"Freely's built-in brain is damaged. Download Freely again and replace the app." = "Freely 内置大脑已损坏。请重新下载 Freely 并替换 App。";
+"The brain's Python setup is incomplete. In the Freely folder, run: make app" = "大脑的 Python 环境不完整。请在 Freely 文件夹中运行：make app";
 "Port %d is taken by another program. Quit it, or change the brain URL in Settings." = "端口 %d 已被其他程序占用。请退出该程序，或在设置中更改大脑地址。";
-"The folder ~/.freefall is shared with other users. Run: chmod 700 ~/.freefall" = "~/.freefall 文件夹与其他用户共享。请运行：chmod 700 ~/.freefall";
+"The folder ~/.freely is shared with other users. Run: chmod 700 ~/.freely" = "~/.freely 文件夹与其他用户共享。请运行：chmod 700 ~/.freely";
 "The brain needs Python 3.11 or newer. Run: make app" = "大脑需要 Python 3.11 或更新版本。请运行：make app";
 "The brain stopped: %@" = "大脑已停止：%@";
-"The brain did not start. See ~/Library/Logs/Freefall/brain.log" = "大脑未能启动。请查看 ~/Library/Logs/Freely/brain.log";
+"The brain did not start. See ~/Library/Logs/Freely/brain.log" = "大脑未能启动。请查看 ~/Library/Logs/Freely/brain.log";
 "Watch it search a practice app." = "看它在练习 App 中搜索。";
 "You said: search the directory for Jev." = "你说：在目录中搜索 Jev。";
 "Clicking the search field" = "正在点击搜索框";
@@ -485,8 +473,8 @@
 "Download" = "下载";
 "In use" = "使用中";
 "The download stopped. Try again." = "下载已停止，请重试。";
-"On-device speech is not part of this brain. Freefall.dmg includes it; for a source install with Python 3.12 or 3.13, run in the Freefall folder: make app" = "这个大脑不包含本机语音。Freely.dmg 已内置；如果用 Python 3.12 或 3.13 从源码安装，请在 Freely 文件夹中运行：make app";
-"On-device speech needs Python 3.12 or 3.13. Install Python 3.13, delete the .venv folder in the Freefall folder, then run: make app" = "本机语音需要 Python 3.12 或 3.13。请安装 Python 3.13，删除 Freely 文件夹中的 .venv，然后运行：make app";
+"On-device speech is not part of this brain. Freely.dmg includes it; for a source install with Python 3.12 or 3.13, run in the Freely folder: make app" = "这个大脑不包含本机语音。Freely.dmg 已内置；如果用 Python 3.12 或 3.13 从源码安装，请在 Freely 文件夹中运行：make app";
+"On-device speech needs Python 3.12 or 3.13. Install Python 3.13, delete the .venv folder in the Freely folder, then run: make app" = "本机语音需要 Python 3.12 或 3.13。请安装 Python 3.13，删除 Freely 文件夹中的 .venv，然后运行：make app";
 "Your voice goes to a cloud service. Download a model below (from Hugging Face) to transcribe on this Mac instead, with no key." = "你的声音会发送到云端服务。在下方下载一个模型（来自 Hugging Face），即可改为在这台 Mac 上转写，且不需要密钥。";
 "Used for the talk keys. Your voice stays on this Mac; the text of what you say still goes to your model. Live mode stays off while a model here is in use, because it streams your voice to its model." = "用于按住说话。你的声音留在这台 Mac 上；你说出的文字仍会发送给你的模型。使用本机模型时实时模式会保持关闭，因为实时模式会把声音流式发送给模型。";
 "Recommended. Accurate and quick, 25 European languages." = "推荐。准确且快速，支持 25 种欧洲语言。";
@@ -494,23 +482,23 @@
 "Smallest, 99 languages. About 2 s a sentence on an Intel Mac; weak on single words." = "体积最小，支持 99 种语言。在 Intel Mac 上每句约 2 秒；单词识别较弱。";
 "Accurate, 99 languages. Slow without a recent Mac: about 10 s a sentence on Intel. Uses up to 4 GB of memory." = "准确，支持 99 种语言。在较旧的 Mac 上较慢：Intel 上每句约 10 秒。最多占用 4 GB 内存。";
 "Checking for Updates…" = "正在检查更新…";
-"Download Freefall %@…" = "下载 Freely %@…";
-"Downloading Freefall %@… %d%%" = "正在下载 Freely %@… %d%%";
-"Restart to Install Freefall %@…" = "重启以安装 Freely %@…";
+"Download Freely %@…" = "下载 Freely %@…";
+"Downloading Freely %@… %d%%" = "正在下载 Freely %@… %d%%";
+"Restart to Install Freely %@…" = "重启以安装 Freely %@…";
 "Installing…" = "正在安装…";
-"Freefall %@ is available (you have %@)." = "Freely %@ 已发布（你当前是 %@）。";
-"Freefall %@ is available (you have %@). Download?" = "Freely %@ 已发布（你当前是 %@）。要下载吗？";
-"%@ from GitHub. Freefall checks its signature before anything is installed." = "来自 GitHub，大小 %@。安装前 Freely 会校验签名。";
+"Freely %@ is available (you have %@)." = "Freely %@ 已发布（你当前是 %@）。";
+"Freely %@ is available (you have %@). Download?" = "Freely %@ 已发布（你当前是 %@）。要下载吗？";
+"%@ from GitHub. Freely checks its signature before anything is installed." = "来自 GitHub，大小 %@。安装前 Freely 会校验签名。";
 "Release notes" = "发行说明";
-"Freefall %@ is downloaded and verified. Freefall quits and opens again." = "Freely %@ 已下载并校验完成。Freely 会退出并重新打开。";
+"Freely %@ is downloaded and verified. Freely quits and opens again." = "Freely %@ 已下载并校验完成。Freely 会退出并重新打开。";
 "Ready. Restart and install?" = "准备好了。要重启并安装吗？";
 "Restart" = "重启";
-"macOS is running Freefall from a temporary copy. Move Freefall to Applications, open it from there, then check again." = "macOS 正在从临时副本运行 Freely。请把 Freely 移到“应用程序”，从那里打开后再检查。";
-"Go back to Freefall %@?" = "回到 Freely %@？";
-"Freefall %@'s brain did not start twice in a row. Going back restores the version you had before the update." = "Freely %@ 的大脑连续两次未能启动。回退会恢复更新前的版本。";
+"macOS is running Freely from a temporary copy. Move Freely to Applications, open it from there, then check again." = "macOS 正在从临时副本运行 Freely。请把 Freely 移到“应用程序”，从那里打开后再检查。";
+"Go back to Freely %@?" = "回到 Freely %@？";
+"Freely %@'s brain did not start twice in a row. Going back restores the version you had before the update." = "Freely %@ 的大脑连续两次未能启动。回退会恢复更新前的版本。";
 "Go back to %@" = "回到 %@";
 "Keep %@" = "保留 %@";
-"Freefall could not update" = "Freely 无法更新";
+"Freely could not update" = "Freely 无法更新";
 "View releases" = "查看发行版";
 "Instant commands need no model: " = "即时命令不需要模型：";
 "Talk: hold %@" = "说话：按住 %@";
@@ -518,13 +506,12 @@
 "Speech recognition" = "语音识别";
 "Understand speech with" = "语音识别方式";
 "Models on this Mac" = "本机模型";
-"Model" = "模型";
-"Freefall's answer" = "Freely 的回答";
-"Freefall note: %@" = "Freely 笔记：%@";
-"Freefall wants to %@ in %d seconds" = "Freely 想在 %2$d 秒内%@";
-"Freefall, %@" = "Freely，%@";
-"Freefall%@. %@" = "Freely%@。%@";
-"Freefall%@" = "Freely%@";
+"Freely's answer" = "Freely 的回答";
+"Freely note: %@" = "Freely 笔记：%@";
+"Freely wants to %@ in %d seconds" = "Freely 想在 %2$d 秒内%@";
+"Freely, %@" = "Freely，%@";
+"Freely%@. %@" = "Freely%@。%@";
+"Freely%@" = "Freely%@";
 
 /* Shortcut conflicts */
 "%1$@ is used by macOS for %2$@." = "%1$@ 已被 macOS 用于 %2$@。";
@@ -553,7 +540,6 @@
 "Screenshot" = "截图";
 "Help" = "帮助";
 "Mission Control" = "调度中心";
-"App Exposé" = "App Exposé";
 "switching Spaces" = "切换空间";
 "Select the previous input source (only with more than one keyboard input source)" = "选择上一个输入源（仅在存在多个键盘输入源时）";
 "Select the next input source (only with more than one keyboard input source)" = "选择下一个输入源（仅在存在多个键盘输入源时）";
@@ -564,7 +550,7 @@
 "Pick your agent" = "选择智能体";
 "It plans every step. Use an account already on this Mac, or set one up." = "它负责规划每一步。使用这台 Mac 上已有的账号，或新建一个。";
 "All allowed" = "全部已允许";
-"Freefall can see, hear and act. Nothing more to do here." = "Freely 可以看、听和操作了。这里没有其他要做的事。";
+"Freely can see, hear and act. Nothing more to do here." = "Freely 可以看、听和操作了。这里没有其他要做的事。";
 "Allowed ones fold away. Each button opens the right page in System Settings." = "已允许的项会收起。每个按钮都会打开系统设置中的对应页面。";
 "Pick a speech model to keep your voice on this Mac. Answers appear written on screen." = "选择语音模型，让声音留在这台 Mac 上。回答会以文字显示在屏幕上。";
 "Optional. A practice app, right here; nothing on your Mac is touched." = "可选。就在这里的练习 App，不会碰你 Mac 上的任何内容。";
@@ -576,9 +562,9 @@
 "Signed in on this Mac" = "已在这台 Mac 上登录";
 "Looking for agents signed in on this Mac" = "正在查找已在这台 Mac 上登录的智能体";
 "No signed-in agent found on this Mac. Set one up below." = "没有找到已在这台 Mac 上登录的智能体。请在下方设置一个。";
-"Freefall only asks each tool whether it is signed in. It never opens their sign-in files." = "Freely 只会询问每个工具是否已登录，绝不会打开它们的登录文件。";
+"Freely only asks each tool whether it is signed in. It never opens their sign-in files." = "Freely 只会询问每个工具是否已登录，绝不会打开它们的登录文件。";
 "Configure manually" = "手动配置";
-"Ollama on this Mac. No key, no cloud. Install Ollama and pull the model once; Freefall never downloads it for you." = "在这台 Mac 上运行 Ollama。不需要密钥，不上云。先安装 Ollama 并拉取一次模型；Freely 不会替你下载。";
+"Ollama on this Mac. No key, no cloud. Install Ollama and pull the model once; Freely never downloads it for you." = "在这台 Mac 上运行 Ollama。不需要密钥，不上云。先安装 Ollama 并拉取一次模型；Freely 不会替你下载。";
 "ChatGPT plan: %@" = "ChatGPT 订阅：%@";
 "Checking" = "正在检查";
 "Check and save" = "检查并保存";
@@ -590,20 +576,19 @@
 "Could not check the key (no connection?). Save it anyway, or try again." = "无法检查密钥（网络未连接？）。仍可保存，或重试。";
 "Your ChatGPT plan through the Codex CLI. No API key." = "通过 Codex CLI 使用你的 ChatGPT 订阅。不需要 API 密钥。";
 "Anthropic lets only its own apps use a Claude plan. Add an Anthropic API key instead." = "Anthropic 只允许自家 App 使用 Claude 订阅。请改用 Anthropic API 密钥。";
-"Freefall cannot use Antigravity yet. A Gemini API key works today." = "Freely 目前还无法使用 Antigravity。可以先用 Gemini API 密钥。";
+"Freely cannot use Antigravity yet. A Gemini API key works today." = "Freely 目前还无法使用 Antigravity。可以先用 Gemini API 密钥。";
 "Use ChatGPT" = "使用 ChatGPT";
 "Add Anthropic key" = "添加 Anthropic 密钥";
 "Add Gemini key" = "添加 Gemini 密钥";
 "Next" = "下一步";
-"Mode" = "模式";
-"Background: acts for you" = "后台：替你操作";
-"Guide: points, you click" = "引导：指向，你来点击";
+"Background: acts for you" = "协同：后台替你操作";
+"Guide: points, you click" = "指引：只标步骤你来点";
 "It asks first before sends, deletes, purchases, payments and passwords." = "只会在发送、删除、购买、付款和输入密码前询问。";
 "Not now? Continue, and turn them on later in Settings > Privacy. If macOS asks to quit and reopen, setup comes back here." = "暂时不？继续即可，之后可在“设置 > 隐私”中开启。如果 macOS 提示退出并重新打开，设置会回到这里。";
 "Speech to text" = "语音转文字";
 "No download. Your voice goes with your request, to the companies you agreed to." = "无需下载。你的声音会随请求发送给你已同意的公司。";
 "On-device speech needs Python 3.12 or 3.13 in this brain. You can still use the cloud, or set it up later in Settings > Voice." = "本机语音需要这个大脑使用 Python 3.12 或 3.13。你仍可使用云端，或稍后在“设置 > 语音”中设置。";
-"On-device speech is not part of this brain. Freefall.dmg includes it. You can still use the cloud." = "这个大脑不包含本机语音。Freely.dmg 已内置。你仍可使用云端。";
+"On-device speech is not part of this brain. Freely.dmg includes it. You can still use the cloud." = "这个大脑不包含本机语音。Freely.dmg 已内置。你仍可使用云端。";
 "Nothing downloads until you pick a model. You can continue without one and pick it later in Settings > Voice." = "在你选择模型之前不会下载任何内容。也可以先继续，稍后在“设置 > 语音”中选择。";
 "Your voice stays on this Mac. The text of what you say still goes to your model." = "你的声音留在这台 Mac 上。你说出的文字仍会发送给你的模型。";
 "Recommended · %@" = "推荐 · %@";
@@ -627,7 +612,6 @@
 "“Search the directory for Jev”" = "“在通讯录里搜 Jev”";
 "Goes to the next step" = "前往下一步";
 "Directory" = "通讯录";
-"Go back to Freefall %@…" = "回退到 Freely %@…";
 "%@ is already used by another app. Pick another shortcut." = "%@ 已被其他 App 占用，请换一个快捷键。";
 " and " = " 和 ";
 "The brain did not answer. Try again in a moment." = "后端引擎暂无响应，请稍后再试。";
@@ -650,7 +634,6 @@
 "Live needs cloud voice; switch in Settings > Voice." = "实时模式需要云端语音，请先在“设置 > 语音”切换。";
 "Pointer & Appearance" = "指针与外观";
 "Models & Brain" = "模型与大脑";
-"Choose how Freefall acts, runs at login, and checks for updates." = "设置操控方式、登录自启以及版本检查更新。";
 "144 Hz zero-latency Apple cursor tracking, system cursor replacement, and on-screen drawing." = "144Hz 零延迟苹果虚拟指针跟随、原生光标替换与屏幕标注设置。";
 "Configure local or cloud models, brain address, and Keychain API keys." = "配置本机大模型、大脑服务地址以及钥匙串中的服务密钥。";
 "Pick your microphone, offline Chinese speech recognition, and spoken replies." = "选择收音麦克风、离线中文语音识别模型与语音朗读反馈。";
@@ -660,7 +643,6 @@
 "Model-agnostic desktop companion with native Chinese and full WeChat support." = "本地与云端大模型通用的桌面智能助手，深度适配中文与微信全场景操作。";
 "144 Hz Virtual Pointer" = "144Hz 苹果虚拟指针";
 "Show Apple virtual pointer" = "显示苹果虚拟鼠标指针";
-"Draws Freefall's crisp precision cursor with live voice and thinking states." = "以苹果原生锐利箭头样式显示指针，实时呈现聆听与思考光效。";
 "Global cursor follow" = "全局指针跟随";
 "Tracks your mouse movement across all displays at 144 Hz." = "以 144Hz 超高刷新率在所有屏幕上实时跟随你的鼠标移动。";
 "Zero-latency 144 Hz lock" = "144Hz 零延迟像素锁定";
@@ -726,3 +708,7 @@
 "Current model: %@" = "当前模型：%@";
 "Press Return or click Confirm to connect and detect the model." = "修改地址后请按回车或点“确认”连接并识别模型。";
 "No local model detected. Check the URL and click Confirm." = "未识别到本地模型，请检查接口地址或确认本地模型已启动后点“确认”。";
+"Turn on launch at login so Freely is ready after reboot" = "建议开启开机自启，下次开机直接可用";
+"Enable" = "立即开启";
+"Recommended: turn this on so Freely starts automatically when your Mac boots." = "推荐开启：开机后自动在菜单栏就绪，不用每次手动打开。";
+"Enabled: Freely will open automatically when you log in." = "已开启：每次登录 Mac 时会自动在菜单栏启动 Freely。";

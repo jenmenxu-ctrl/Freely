@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from freefall.types import DisplayGeometry, Frame
+from freely.types import DisplayGeometry, Frame
 
 from test_guide import guide_brain
 

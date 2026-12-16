@@ -3,25 +3,25 @@
 import asyncio
 import json
 
-from freefall.act.executor import Executor
-from freefall.act.quartz import DryRunBackend
-from freefall.brain import Brain, BrainConfig
-from freefall.capture.ring import FrameRing
-from freefall.clock import SessionClock
-from freefall.config import Config
-from freefall.decide.fake import FakeDecider
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
-from freefall.safety.killswitch import KillSwitch
-from freefall.server import Hub
-from freefall.commands import Rejected, parse_all, parse_line
-from freefall.server.dispatch import (
+from freely.act.executor import Executor
+from freely.act.quartz import DryRunBackend
+from freely.brain import Brain, BrainConfig
+from freely.capture.ring import FrameRing
+from freely.clock import SessionClock
+from freely.config import Config
+from freely.decide.fake import FakeDecider
+from freely.providers.fake import FakeProvider
+from freely.safety.gate import SafetyGate
+from freely.safety.killswitch import KillSwitch
+from freely.server import Hub
+from freely.commands import Rejected, parse_all, parse_line
+from freely.server.dispatch import (
     extract_wechat_target,
     is_text_only_moments_task,
     validate_copy_file_path,
     wechat_recipient_mismatch,
 )
-from freefall.types import DisplayGeometry, Frame
+from freely.types import DisplayGeometry, Frame
 from tests.brain_host import as_brain_host
 from tests.test_server import ack, frame, send, until
 from tests.ws_test_server import socket_dir, ws_connection
@@ -141,7 +141,7 @@ def test_server_wechat_same_turn_and_wrong_header_blocked(monkeypatch):
         'done "stopped"\n',
     ]
     provider = FakeProvider(script=scripts, chunk=64, delay_s=0.0)
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: provider)
+    monkeypatch.setattr("freely.server.session.get_provider", lambda *_: provider)
 
     async def go():
         hub = Hub(Config(provider="ollama:test", decider="fake", stt="fake:search"))
@@ -213,7 +213,7 @@ def test_server_moments_camera_click_upgrades_to_long_press(monkeypatch):
         'done "ok"\n',
     ]
     provider = FakeProvider(script=scripts, chunk=64, delay_s=0.0)
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: provider)
+    monkeypatch.setattr("freely.server.session.get_provider", lambda *_: provider)
 
     async def go():
         hub = Hub(Config(provider="ollama:test", decider="fake", stt="fake:search"))

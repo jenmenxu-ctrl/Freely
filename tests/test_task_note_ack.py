@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall.config import Config
-from freefall.server.session import Session
-from freefall.types import Frame
+from freely.config import Config
+from freely.server.session import Session
+from freely.types import Frame
 
 
 @asynccontextmanager

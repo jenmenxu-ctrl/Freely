@@ -86,18 +86,23 @@ flowchart LR
 
 - **macOS 14.0+** (Apple Silicon recommended), **Xcode Command Line Tools**, **Python 3.11+** (3.13 recommended)
 - Grant **Accessibility** and **Screen Recording** permissions to `Freely.app` in **System Settings → Privacy & Security**
+- First launch automatically adds a Desktop shortcut (`~/Desktop/Freely.app`) for quick access, and supports one-click Launch at Login from the menu bar or Settings
 
 ```bash
 git clone https://github.com/jenmenxu-ctrl/Freely.git
 cd Freely
 
-# Build & bundle Freely.app with persistent local signing
-FREEFALL_LOCAL_SIGN=1 ./app/scripts/bundle.sh
+# Create .venv, install brain + local-stt dependencies, write brain.json,
+# and build + sign Freely.app with a persistent local certificate
+FREELY_LOCAL_SIGN=1 ./scripts/install.sh
 
-# Install the Python brain package & run tests
-python3 -m pip install -e .
-cd app && swift test --filter "FreefallCoreTests|BrainProcessTests|KeychainDraftTests"
-cd .. && PYTHONPATH=. pytest tests/test_guards.py tests/test_commands.py tests/test_brain.py
+# Install into /Applications and launch
+ditto app/build/Freely.app /Applications/Freely.app
+open -a /Applications/Freely.app
+
+# Run Swift & Python tests
+cd app && swift test --filter "FreelyCoreTests|BrainProcessTests|KeychainDraftTests"
+cd .. && PYTHONPATH=. .venv/bin/pytest tests/test_guards.py tests/test_commands.py tests/test_brain.py
 ```
 
 ---
