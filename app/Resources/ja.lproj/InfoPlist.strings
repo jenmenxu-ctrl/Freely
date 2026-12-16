@@ -1,0 +1,6 @@
+/* Freely InfoPlist, ja */
+
+"NSScreenCaptureUsageDescription" = "Freely は、質問の内容を把握し、自身の作業を確認するために画面を参照します。";
+"NSMicrophoneUsageDescription" = "トークキーを押している間、Freely は音声を聞き取り、音声でリクエストできるようにします。";
+"NSAppleEventsUsageDescription" = "リクエストに応じて、Freely は Apple イベントを使用して Mac 上のアプリを操作します。";
+"NSAccessibilityUsageDescription" = "Freely はアクセシビリティを使用してアプリのボタンを押したりテキストを入力したりしますが、マウスやキーボードに触れた瞬間に即座に停止します。";

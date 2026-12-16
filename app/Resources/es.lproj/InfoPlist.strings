@@ -1,0 +1,6 @@
+/* Freely InfoPlist, es */
+
+"NSScreenCaptureUsageDescription" = "Freely observa tu pantalla para poder ver lo que preguntas y revisar su propio trabajo.";
+"NSMicrophoneUsageDescription" = "Freely escucha mientras mantienes pulsada la tecla de conversación para que puedas hacer preguntas con la voz.";
+"NSAppleEventsUsageDescription" = "Freely usa Eventos de Apple para controlar las apps de tu Mac cuando se lo pides.";
+"NSAccessibilityUsageDescription" = "Freely usa Accesibilidad para pulsar botones y escribir en las apps por ti, y se detiene en cuanto tocas el ratón o el teclado.";
