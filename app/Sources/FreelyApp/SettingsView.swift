@@ -548,7 +548,7 @@ struct SettingsView: View {
     @ViewState var showAdvancedBrain = false
 
     private static let cloudProviders = BrainLaunch.providers.filter {
-        $0.keyAccount != nil
+        $0.isCloud && $0.vendor != "chatgpt"
     }
 
     private var currentCloudKeyAccount: String? {
@@ -651,6 +651,27 @@ struct SettingsView: View {
                             Button("Apply") { state.brainSettingsChanged() }
                         }
                     }
+                    if state.provider == "CloudBase" {
+                        Picker("Preset", selection: Binding(
+                            get: { state.model },
+                            set: { next in
+                                state.switchCloudBaseModel(next)
+                            }
+                        )) {
+                            ForEach(BrainLaunch.cloudBaseModels, id: \.id) { item in
+                                Text(item.displayName).tag(item.id)
+                            }
+                        }
+                        LabeledContent("Gateway") {
+                            HStack(spacing: 6) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(P.landed)
+                                Text("Local Magpie (127.0.0.1:3425) · No API key needed")
+                                    .font(T.callout)
+                                    .foregroundStyle(P.ink2)
+                            }
+                        }
+                    }
                     if let account = currentCloudKeyAccount {
                         if KeychainStore.has(account: account) && !keyDraft.replacing {
                             LabeledContent("API Key") {
@@ -678,7 +699,9 @@ struct SettingsView: View {
                             Text("Could not save to Keychain. Try again.").foregroundStyle(.red)
                         }
                     }
-                    Text("Keys stay in your Mac Keychain and take effect automatically after saving.")
+                    Text(state.provider == "CloudBase"
+                         ? L10n.string("Connected directly to local Magpie gateway (127.0.0.1:3425) using your free CloudBase tokens.")
+                         : L10n.string("Keys stay in your Mac Keychain and take effect automatically after saving."))
                         .font(T.callout)
                         .foregroundStyle(P.ink2)
                 }

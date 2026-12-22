@@ -110,6 +110,21 @@ import Testing
         #expect(a.observe(ObservedInput(kind: .flagsChanged, time: 1), agentBusy: true) == .interrupt)
     }
 
+    @Test func synthesizedFlagsChangedAfterAgentModifierIsIgnored() {
+        var a = InputArbiter()
+        let command: UInt64 = 1 << 20
+        a.noteAgentModifier(at: 10.0)
+        // Synthesized untagged flagsChanged echo inside 0.35s window is ignored, while lastFlags tracks it.
+        #expect(a.observe(ObservedInput(kind: .flagsChanged, time: 10.15, flags: command), agentBusy: true) == .ignore)
+        #expect(a.lastFlags == command)
+        // Real user keyDown or Escape inside the same window still interrupts / kills immediately.
+        #expect(a.observe(ObservedInput(kind: .keyDown, keyCode: 0, time: 10.20), agentBusy: true) == .interrupt)
+        #expect(a.observe(ObservedInput(kind: .keyDown, keyCode: Keys.escapeKeyCode, time: 10.25), agentBusy: true) == .interrupt)
+        #expect(a.observe(ObservedInput(kind: .keyDown, keyCode: Keys.escapeKeyCode, time: 10.30), agentBusy: true) == .killAll)
+        // After the suppression window expires, untagged flagsChanged interrupts normally.
+        #expect(a.observe(ObservedInput(kind: .flagsChanged, time: 10.50, flags: 0), agentBusy: true) == .interrupt)
+    }
+
     @Test func smallMouseJitterDoesNotInterrupt() {
         var a = InputArbiter()
         let d = run(&a, [

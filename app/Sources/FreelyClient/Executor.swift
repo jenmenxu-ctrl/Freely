@@ -70,12 +70,26 @@ public final class Executor {
     let ownPID = ProcessInfo.processInfo.processIdentifier
     /// Where the last pid-targeted command went (keyboard follows the last click).
     public private(set) var lastPID: pid_t?
+    private var explicitOpenPID: pid_t?
     /// Background mode tries AX before events. Off = always CGEventPostToPid.
     public var preferAX = true
+    /// Checks whether live event posting is allowed by macOS TCC (only enforced when `poster is CGEventPoster`).
+    public var hasInputPermission: () -> Bool = { AXIsProcessTrusted() && CGPreflightPostEventAccess() }
     /// OS events actually posted (not planned), for proofs and tests.
     public private(set) var postedCount = 0
     /// Element focused by the last background click, used by `type`.
     var lastFocused: AXNode?
+    public private(set) var launchingPath: String?
+    public var launchWait: TimeInterval = 2.0
+
+    func waitRunning(_ path: String) -> pid_t? {
+        let deadline = Date().addingTimeInterval(launchWait)
+        while true {
+            if let pid = runningPID(path) { return pid }
+            if !(Date() < deadline) { return nil }
+            usleep(50_000)
+        }
+    }
     /// Only the next command can use a verified background Cmd+A.
     private(set) var selectedAll: SelectedAll?
     /// Drive mode with a target app refuses clicks that would land on another
@@ -172,7 +186,23 @@ public final class Executor {
         if let name = targetApp {
             return Apps.find(name)?.processIdentifier
         }
-        if let p = point, let pid = Apps.pidAt(p, excluding: [ownPID]) { return pid }
+        if let p = point {
+            if let openPID = explicitOpenPID, poster is CGEventPoster,
+               CGEventPoster.windowContains(pid: openPID, point: p) {
+                return openPID
+            }
+            if let pid = Apps.pidAt(p, excluding: [ownPID]) {
+                explicitOpenPID = nil
+                return pid
+            }
+        }
+        if let path = launchingPath {
+            guard let pid = waitRunning(path) else { return nil }
+            launchingPath = nil
+            lastPID = pid
+            explicitOpenPID = pid
+            return pid
+        }
         if let last = lastPID { return last }
         if let f = Apps.frontmost?.processIdentifier, f != ownPID { return f }
         return nil
@@ -230,6 +260,15 @@ public final class Executor {
                     out.localNote = msg.localNote
                     return out
                 }
+            }
+            if poster is CGEventPoster && !planned.isEmpty && !hasInputPermission() {
+                return ExecOutcome(
+                    ok: false,
+                    error: "missing_accessibility_permission: 请在「系统设置 → 隐私与安全性 → 辅助功能」中开启 Freely 权限",
+                    via: "none",
+                    planned: planned,
+                    cursor: cursor
+                )
             }
             if poster is CGEventPoster, case .type(let text) = cmd, !text.isEmpty,
                text.contains(where: { !$0.isASCII }) || text.count > 1 || text.contains("\n"),
@@ -306,6 +345,10 @@ public final class Executor {
             return fail("target_changed")
         }
         lastPID = pid
+        launchingPath = nil
+        if poster is CGEventPoster && !hasInputPermission() {
+            return fail("missing_accessibility_permission: 请在「系统设置 → 隐私与安全性 → 辅助功能」中开启 Freely 权限")
+        }
         if let selection, case .type(let text) = cmd {
             return replaceSelection(selection, text: text, pid: pid, requested: nil, planned: planned)
         }
@@ -320,7 +363,9 @@ public final class Executor {
         case .type(let text):
             if let out = axType(text, app: app, planned: planned) { return out }
         case .press(let keys) where Self.isSelectAll(keys, held: planHeld):
-            if let node = app.focused, node.pid == pid, node.isText, !node.isSecure {
+            if let node = app.focused, node.pid == pid, node.isText, !node.isSecure,
+               !(poster is CGEventPoster && isInsideWebArea(node))
+            {
                 guard let process = ProcessIdentity.of(pid) else { return fail("stale_target") }
                 return selectAll(field: AXTextField(node), pid: pid, planned: planned) { requested in
                     guard ProcessIdentity.stillBound(process, current: ProcessIdentity.of(pid)),
@@ -331,13 +376,16 @@ public final class Executor {
             }
         case .press(let keys) where keys.count == 1:
             if let out = axPress(keys[0], app: app, planned: planned) { return out }
+        case .scroll(_, _, let dx, let dy):
+            if let p = cursor, let out = axScroll(at: p, dx: dx, dy: dy, app: app, planned: planned) { return out }
         default:
             break
         }
 
-        // Fallback: if live CGEventPoster runs against non-AX controls (WeChat Qt, Safari web views),
-        // activate target and use millisecond hid-restore so clicks/keys actually land without hijacking user's cursor.
-        if poster is CGEventPoster {
+        // True background process delivery for standard apps (no focus steal, no pointer hijack).
+        // Only WeChat (logs out on background Return) and PencilKit/Electron fallback use hid-restore.
+        let needsFrontFallback = (poster is CGEventPoster) && isForegroundOnlyApp(pid: pid)
+        if needsFrontFallback {
             if case .type(let text) = cmd, !text.isEmpty,
                text.contains(where: { !$0.isASCII }) || text.count > 1 || text.contains("\n")
             {
@@ -366,7 +414,7 @@ public final class Executor {
                 }
                 t = clock.now()
                 if hasClick {
-                    usleep(280_000)
+                    usleep(60_000)
                 }
             } catch {
                 pendingHoldRestoreCursor = nil
@@ -377,7 +425,7 @@ public final class Executor {
             return ExecOutcome(ok: true, via: planned.isEmpty ? "noop" : "hid-restore", postedAt: t, observed: observed, planned: planned, cursor: cursor)
         }
 
-        // Unit tests / mock posters keep .process(pid) semantics
+        // True background process-targeted delivery (.process(pid))
         let t = clock.now()
         do {
             try postAll(planned, to: .process(pid))
@@ -387,6 +435,59 @@ public final class Executor {
         var observed: [String: String] = ["pid": String(pid)]
         if let f = app.focused { observed.merge(f.summary.mapValues { $0 }, uniquingKeysWith: { a, _ in a }) }
         return ExecOutcome(ok: true, via: planned.isEmpty ? "noop" : "pid-events", postedAt: t, observed: observed, planned: planned, cursor: cursor)
+    }
+
+    private func isForegroundOnlyApp(pid: pid_t) -> Bool {
+        guard let running = NSRunningApplication(processIdentifier: pid) else { return false }
+        let bid = (running.bundleIdentifier ?? "").lowercased()
+        let name = (running.localizedName ?? "").lowercased()
+        if bid.contains("wechat") || bid == "com.tencent.xinwechat" || name == "微信" || name == "wechat" ||
+           bid == "com.apple.screencontinuity" || name.contains("iphone mirroring") || name.contains("iphone 镜像") {
+            return true
+        }
+        if let bundleURL = running.bundleURL {
+            let electronFw = bundleURL.appendingPathComponent("Contents/Frameworks/Electron Framework.framework")
+            if FileManager.default.fileExists(atPath: electronFw.path) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private func axScroll(at point: CGPoint, dx: Int, dy: Int, app: AXNode, planned: [OSEvent]) -> ExecOutcome? {
+        guard dx != 0 || dy != 0 else { return nil }
+        let isHorizontal = abs(dx) > abs(dy)
+        let deltaVal = isHorizontal ? dx : dy
+        let positive = deltaVal > 0
+        let pageAction: String
+        if isHorizontal {
+            pageAction = positive ? "AXScrollRightByPage" : "AXScrollLeftByPage"
+        } else {
+            pageAction = positive ? "AXScrollDownByPage" : "AXScrollUpByPage"
+        }
+        var cur: AXNode? = app.elementOrDeepest(at: point)
+        let t = clock.now()
+        for _ in 0..<14 {
+            guard let node = cur else { break }
+            if node.role == "AXScrollArea" || node.role == "AXWebArea" {
+                let barAttr = isHorizontal ? kAXHorizontalScrollBarAttribute : kAXVerticalScrollBarAttribute
+                if let barObj = node.attr(barAttr as String), CFGetTypeID(barObj) == AXUIElementGetTypeID() {
+                    let bar = AXNode(barObj as! AXUIElement)
+                    if let curNum = bar.attr(kAXValueAttribute as String) as? NSNumber {
+                        let step = max(0.05, min(0.95, 0.08 * Double(max(1, abs(deltaVal)))))
+                        let next = min(1.0, max(0.0, curNum.doubleValue + (positive ? step : -step)))
+                        if bar.set(kAXValueAttribute, NSNumber(value: next)) {
+                            return ExecOutcome(ok: true, via: "ax-scroll", postedAt: t, observed: node.summary, planned: planned, cursor: point)
+                        }
+                    }
+                }
+                if node.actions.contains(pageAction), node.perform(pageAction) {
+                    return ExecOutcome(ok: true, via: "ax-scroll", postedAt: t, observed: node.summary, planned: planned, cursor: point)
+                }
+            }
+            cur = node.parent
+        }
+        return nil
     }
 
     private func ensureAppActive(pid: pid_t) {
@@ -465,8 +566,21 @@ public final class Executor {
         pb.writeObjects(items)
     }
 
+    private func isInsideWebArea(_ hit: AXNode) -> Bool {
+        var node: AXNode? = hit
+        for _ in 0..<20 {
+            guard let n = node else { break }
+            if n.role == "AXWebArea" { return true }
+            node = n.parent
+        }
+        return false
+    }
+
     /// Press a button-like element, or focus a text element.
     func axClick(_ hit: AXNode, planned: [OSEvent], cursor: CGPoint) -> ExecOutcome? {
+        if poster is CGEventPoster && isInsideWebArea(hit) {
+            return nil
+        }
         var node: AXNode? = hit
         for _ in 0..<4 {
             guard let n = node else { break }
@@ -626,6 +740,9 @@ public final class Executor {
     func axType(_ text: String, app: AXNode, planned: [OSEvent]) -> ExecOutcome? {
         let candidates = [app.focused, lastFocused].compactMap { $0 }.filter { $0.isText && $0.pid == app.pid }
         guard let node = candidates.first else { return nil }
+        if poster is CGEventPoster && isInsideWebArea(node) {
+            return nil
+        }
         return axType(text, field: AXTextField(node), planned: planned)
     }
 
@@ -703,8 +820,67 @@ public final class Executor {
         cfg.activates = activate
         let done = DispatchSemaphore(value: 0)
         var failed = false
+        func findRunning(bundleID: String?, bundleURL: URL?) -> NSRunningApplication? {
+            let apps = ws.runningApplications
+            if let bid = bundleID, !bid.isEmpty,
+               let match = apps.first(where: { $0.bundleIdentifier == bid }) {
+                return match
+            }
+            if let url = bundleURL?.standardizedFileURL,
+               let match = apps.first(where: { $0.bundleURL?.standardizedFileURL == url }) {
+                return match
+            }
+            return nil
+        }
+        func activateApp(at appURL: URL?) {
+            let targetURL = appURL?.standardizedFileURL
+            let targetBundleID = targetURL.flatMap { Bundle(url: $0)?.bundleIdentifier }
+            var running: NSRunningApplication?
+            for attempt in 0..<10 {
+                running = findRunning(bundleID: targetBundleID, bundleURL: targetURL)
+                if running != nil { break }
+                if attempt < 9 { usleep(50_000) }
+            }
+            guard let app = running else { return }
+            if app.isHidden { app.unhide() }
+            app.activate(options: .activateAllWindows)
+            let axApp = AXUIElementCreateApplication(app.processIdentifier)
+            AXUIElementSetAttributeValue(axApp, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
+            var winRef: CFTypeRef?
+            var targetWin: AXUIElement?
+            if AXUIElementCopyAttributeValue(axApp, kAXFocusedWindowAttribute as CFString, &winRef) == .success, let winRef {
+                targetWin = (winRef as! AXUIElement)
+            } else if AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &winRef) == .success,
+                      let wins = winRef as? [AXUIElement], let firstWin = wins.first {
+                targetWin = firstWin
+            }
+            if let win = targetWin {
+                var minRef: CFTypeRef?
+                if AXUIElementCopyAttributeValue(win, kAXMinimizedAttribute as CFString, &minRef) == .success,
+                   let num = minRef as? NSNumber, num.boolValue {
+                    AXUIElementSetAttributeValue(win, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
+                }
+                AXUIElementPerformAction(win, kAXRaiseAction as CFString)
+            }
+        }
+        func runOpenCLI(_ args: [String], timeout: Double) -> Bool {
+            let proc = Process()
+            proc.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            proc.arguments = args
+            let termDone = DispatchSemaphore(value: 0)
+            proc.terminationHandler = { _ in termDone.signal() }
+            return (try? proc.run()) != nil && termDone.wait(timeout: .now() + timeout) == .success && proc.terminationStatus == 0
+        }
         switch target {
         case .link(let url, let browser):
+            if activate {
+                let args = browser.map { ["-a", $0.path, url.absoluteString] } ?? [url.absoluteString]
+                if runOpenCLI(args, timeout: 3) {
+                    activateApp(at: browser ?? ws.urlForApplication(toOpen: url))
+                    usleep(180_000)
+                    return nil
+                }
+            }
             if let browser {
                 ws.open([url], withApplicationAt: browser, configuration: cfg) { _, e in
                     failed = e != nil
@@ -717,21 +893,15 @@ public final class Executor {
                 }
             }
         case .app(let path):
-            if activate {
-                let proc = Process()
-                proc.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-                proc.arguments = ["-a", path]
-                let termDone = DispatchSemaphore(value: 0)
-                proc.terminationHandler = { _ in termDone.signal() }
-                if (try? proc.run()) != nil, termDone.wait(timeout: .now() + 2) == .success, proc.terminationStatus == 0 {
-                    usleep(180_000)
-                    return nil
-                }
+            if activate, runOpenCLI(["-a", path], timeout: 2) {
+                activateApp(at: URL(fileURLWithPath: path))
+                usleep(180_000)
+                return nil
             }
             ws.openApplication(at: URL(fileURLWithPath: path), configuration: cfg) { app, e in
                 failed = e != nil
                 if activate, let app {
-                    app.activate()
+                    app.activate(options: .activateAllWindows)
                     let axApp = AXUIElementCreateApplication(app.processIdentifier)
                     AXUIElementSetAttributeValue(axApp, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
                 }
@@ -740,6 +910,11 @@ public final class Executor {
         case .folder(let path):
             // Finder, never the folder's default handler: a folder only ever shows in Finder.
             guard let finder = ws.urlForApplication(withBundleIdentifier: "com.apple.finder") else { return "open_failed" }
+            if activate, runOpenCLI([path], timeout: 3) {
+                activateApp(at: finder)
+                usleep(180_000)
+                return nil
+            }
             ws.open([URL(fileURLWithPath: path, isDirectory: true)], withApplicationAt: finder, configuration: cfg) { _, e in
                 failed = e != nil
                 done.signal()
@@ -767,10 +942,12 @@ public final class Executor {
     /// Background opens without bringing anything forward; drive brings it
     /// forward. A session with a target app opens only that app. What the
     /// brain gets back is the kind (app or folder), never another app's name.
-    func open(_ name: String) -> ExecOutcome {
+    func open(_ rawName: String) -> ExecOutcome {
         func fail(_ why: String) -> ExecOutcome { ExecOutcome(ok: false, error: why, via: "none") }
         // execute() refuses this first in Guide; kept here too so no path opens an app.
         if mode == .guide { return fail(Self.guideRefusal) }
+        let silentBackground = rawName.hasPrefix("@bg ")
+        let name = silentBackground ? String(rawName.dropFirst(4)) : rawName
         let target: OpenTarget
         do {
             if let url = try OpenTarget.linkURL(name) {
@@ -806,19 +983,30 @@ public final class Executor {
             return ExecOutcome(ok: true, via: "dry-run", postedAt: clock.now(), observed: ["open": kind])
         }
         let t = clock.now()
-        if let err = performOpen(target, true) { return fail(err) }
+        let shouldActivate = !silentBackground
+        if let err = performOpen(target, shouldActivate) { return fail(err) }
         // Background opens without bringing the app forward, so nothing says
         // where the next keys go: a `press cmd+l` straight after `open
         // "Safari"` came back as no_target_app, or went to the app used before.
         // The app just opened is now the one that receives pointless commands
         // (keys, typing) until a click names another.
         if mode == .background, held.isEmpty {
+            launchingPath = nil
             switch target {
             case .app(let path):
-                if let pid = runningPID(path) { lastPID = pid }
+                if let pid = runningPID(path) {
+                    lastPID = pid
+                    explicitOpenPID = pid
+                } else {
+                    lastPID = nil
+                    explicitOpenPID = nil
+                    launchingPath = path
+                }
             case .link(let url, let browser):
                 // A following key must not go to the app used before the link.
-                lastPID = (browser ?? defaultHandler(url)).flatMap { runningPID($0.path) }
+                let pid = (browser ?? defaultHandler(url)).flatMap { runningPID($0.path) }
+                lastPID = pid
+                explicitOpenPID = pid
             case .folder: break
             }
         }

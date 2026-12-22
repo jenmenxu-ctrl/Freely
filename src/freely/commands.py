@@ -739,4 +739,6 @@ def model_space(model: str) -> str:
     name = model.rsplit("/", 1)[-1]
     if re.match(r"qwen(?:3(?:\.\d+)?-vl|3\.5|3\.8|4)(?:$|[:-])", name):
         return NORM1000
-    return NORM1000 if "gemini" in model else PIXELS
+    if "deepseek" in model or "gemini" in model or "cloudbase" in model:
+        return NORM1000
+    return PIXELS

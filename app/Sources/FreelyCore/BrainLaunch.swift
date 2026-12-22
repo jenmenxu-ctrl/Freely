@@ -13,6 +13,31 @@ public enum BrainLaunch {
         public let keyHint: String  // where to get a key, plain words
         /// Replays a fixed script without looking at the screen: dry run only.
         public var scripted: Bool { vendor == "fake" }
+        /// True for cloud/API-mode providers shown under Cloud API in Settings.
+        public var isCloud: Bool { vendor != "ollama" && vendor != "fake" }
+    }
+
+    public static let cloudBaseModels: [(id: String, shortLabel: String, displayName: String)] = [
+        ("cloudbase/deepseek-v4.1-flash-1017", "V4.1 Flash", "DeepSeek V4.1 Flash (腾讯免费)"),
+        ("cloudbase/hy4-flash", "混元 4 Flash", "混元 4 Flash (腾讯免费)"),
+        ("cloudbase/hy4", "混元 4 旗舰", "混元 4 旗舰版 hy4 (腾讯免费)"),
+        ("cloudbase/hy4-preview", "混元 4 Preview", "混元 4 Preview (腾讯免费)"),
+        ("cloudbase/hy3", "混元 3", "混元 3 (腾讯免费)"),
+    ]
+
+    public static func shortModelLabel(provider: String, model: String) -> String {
+        let lower = model.lowercased()
+        if let hit = cloudBaseModels.first(where: { $0.id.lowercased() == lower }) {
+            return hit.shortLabel
+        }
+        if lower.contains("qwen4") { return "千问 4" }
+        if lower.contains("qwen3.8") { return "千问 3.8" }
+        if lower.contains("qwen") { return "千问" }
+        if lower.contains("deepseek") { return "DeepSeek" }
+        let tail = model.split(separator: "/").last.map(String.init) ?? model
+        let clean = tail.split(separator: ":").first.map(String.init) ?? tail
+        if clean.isEmpty { return provider }
+        return clean.count > 14 ? String(clean.prefix(13)) + "…" : clean
     }
 
     /// What a change of provider, model or key does to a running setup.
@@ -40,6 +65,9 @@ public enum BrainLaunch {
     }
 
     public static let providers: [Provider] = [
+        Provider(name: "CloudBase", vendor: "cloudbase", keyAccount: nil,
+                 defaultModel: "cloudbase/deepseek-v4.1-flash-1017",
+                 keyHint: L10n.string("Local Magpie gateway (127.0.0.1:3425) with 1B free Tencent tokens, no key needed")),
         Provider(name: "OpenRouter", vendor: "openrouter", keyAccount: "OPENROUTER_API_KEY",
                  defaultModel: "google/gemini-3.1-flash-lite", keyHint: L10n.string("One key for many models: openrouter.ai/keys")),
         Provider(name: "OpenAI", vendor: "openai", keyAccount: "OPENAI_API_KEY",

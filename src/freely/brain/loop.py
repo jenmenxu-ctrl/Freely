@@ -49,9 +49,28 @@ from ..platforms import resolve_platform
 from .prompt import build_context, system_prompt
 
 DEICTIC = re.compile(r"\b(this|that|these|those|here|there|it)\b", re.I)
+_GENERAL_SEARCH_HOSTS = ("google.com", "www.google.com", "bing.com", "www.bing.com", "duckduckgo.com", "www.duckduckgo.com", "baidu.com", "www.baidu.com")
+
+
+def _site_search_key(raw_url: str) -> str | None:
+    """Return normalized host+path for an in-site search URL (excluding general web search engines)."""
+    try:
+        parts = urlsplit(raw_url.strip())
+    except ValueError:
+        return None
+    host = (parts.hostname or "").lower()
+    if not host or any(host == g or host.endswith("." + g) for g in _GENERAL_SEARCH_HOSTS):
+        return None
+    path = (parts.path or "/").rstrip("/") or "/"
+    query = (parts.query or "").lower()
+    if "/search" in path.lower() or host.startswith("search.") or "q=" in query or "keyword=" in query or "query=" in query:
+        return f"{host}{path.lower()}"
+    return None
 # How long a run or batch that ends on an error, a cancel or a closed
 # connection waits for the move back and release that let go of the mouse.
 LET_GO_TIMEOUT_S = 3.0
+REFUSED_TURNS_LIMIT = 3
+REFUSED_STUCK = "every line was refused"
 
 # Roles that keep keyboard focus once clicked or pressed (Return there
 # submits the field's form or does nothing; it presses no button).
@@ -305,6 +324,8 @@ class Brain:
         self._refused_turn = False  # background: a global shortcut was refused, skip the rest of the turn
         self._opened: str | None = None  # name of the last `open "..."` that ran
         self._opened_urls: set[str] = set()  # normalized URLs already opened in this run
+        self._opened_apps_turn: set[str] = set()  # app names already opened in this turn
+        self._search_path_hits: dict[str, int] = {}  # host+path -> count of in-site searches this run
         self.said: list[str] = []  # say lines, in order (guide answers, follow-up context)
         # Verbs this turn ran (refused and denied lines included): a turn of
         # only say (and note/task) lines is a question to the user.
@@ -315,6 +336,7 @@ class Brain:
         self._turn_actions: list[str] = []
         self._prev_actions: list[str] = []
         self._repeat_streak = 0
+        self._refused_streak = 0
         self._repeat_blocked: list[str] = []  # display lines for the stuck result
 
     # ------------------------------------------------------------------ utils
@@ -725,21 +747,37 @@ class Brain:
             return
         if "draw_checked" not in timing.extra and self.refuses_draw(cmd, timing, assessment):
             return
-        if cmd.verb == "open" and SCHEME.match(cmd.args["text"].strip()):
-            norm = _normalize_url(cmd.args["text"])
-            if norm in self._opened_urls:
+        if cmd.verb == "open":
+            raw_open_target = cmd.args["text"].strip()
+            if SCHEME.match(raw_open_target):
+                norm = _normalize_url(raw_open_target)
+                if norm in self._opened_urls:
+                    self._not_run(cmd)
+                    if assessment is not None:
+                        assessment.cancel()
+                    await self.gate.finalize(cmd, Verdict("deny", "url already opened"))
+                    timing.dispatched_t = self.clock.now()
+                    timing.extra["verdict"] = "deny"
+                    timing.extra["soft"] = True
+                    self.confirmed.append(f"{cmd.as_written} (skipped: already opened in this run)")
+                    self.feedback.append(
+                        f"You already opened {cmd.args['text']} in this run. Do NOT re-open or refresh it "
+                        "(the page may already be visible, loading, partially covered, or scrolled by the user). "
+                        "If opening/viewing this page was the task, call done immediately."
+                    )
+                    self._finish_timing(timing)
+                    return
+            elif raw_open_target.lower() in self._opened_apps_turn:
                 self._not_run(cmd)
                 if assessment is not None:
                     assessment.cancel()
-                await self.gate.finalize(cmd, Verdict("deny", "url already opened"))
+                await self.gate.finalize(cmd, Verdict("deny", "app already opened this turn"))
                 timing.dispatched_t = self.clock.now()
                 timing.extra["verdict"] = "deny"
                 timing.extra["soft"] = True
-                self.confirmed.append(f"{cmd.as_written} (skipped: already opened in this run)")
+                self.confirmed.append(f"{cmd.as_written} (skipped: app already opened this turn)")
                 self.feedback.append(
-                    f"You already opened {cmd.args['text']} in this run. Do NOT re-open or refresh it "
-                    "(the page may already be visible, loading, partially covered, or scrolled by the user). "
-                    "If opening/viewing this page was the task, call done immediately."
+                    f'You already called open "{raw_open_target}" in this turn. Do NOT repeat it.'
                 )
                 self._finish_timing(timing)
                 return
@@ -899,8 +937,19 @@ class Brain:
             if SCHEME.match(raw_open):
                 self._opened = None
                 self._opened_urls.add(_normalize_url(raw_open))
+                if skey := _site_search_key(raw_open):
+                    cnt = self._search_path_hits.get(skey, 0) + 1
+                    self._search_path_hits[skey] = cnt
+                    if cnt >= 2:
+                        self.feedback.append(
+                            f'You have already opened {cnt} search queries on {skey} in this run. '
+                            "Stop guessing similar site-search parameters or dates from memory; if the target is still "
+                            'not visible, switch strategy and use a general web search (e.g. open "https://www.google.com/search?q=...") '
+                            "to verify the real date or direct URL first."
+                        )
             else:
                 self._opened = cmd.args["text"]
+                self._opened_apps_turn.add(raw_open.lower())
         if res.error:
             timing.extra["error"] = res.error
             self._not_run(cmd)
@@ -1308,7 +1357,14 @@ class Brain:
         progress, not stuck."""
         acts = self._turn_actions
         if not acts:
+            if self._refused_turn and not self.cfg.guide:
+                self._refused_streak += 1
+                if self._refused_streak >= REFUSED_TURNS_LIMIT:
+                    result.status = "stuck"
+                    result.error = f"{REFUSED_STUCK} in {self._refused_streak} turns in a row, so nothing ran"
+                    return True
             return False  # a turn without actions (say, wait) neither repeats nor resets
+        self._refused_streak = 0
         # Counted, not timed: a changed frame pushed during the turn can carry
         # the same clock reading as the turn's start where the clock is coarse.
         moved = changes0 is not None and getattr(self.ring, "changes", changes0) > changes0
@@ -1521,6 +1577,8 @@ class Brain:
     async def _run(self, task: str) -> RunResult:
         self.task = task
         self._opened_urls = set()
+        self._opened_apps_turn = set()
+        self._search_path_hits = {}
         start = self.clock.now()
         if self.tasks.active() is None:
             if self.note_task_id is None:
@@ -1570,6 +1628,7 @@ class Brain:
                 early = asyncio.create_task(self._early_done())
             self._turn_mutated = False
             self._inspected = self._showed = self._refused_turn = False
+            self._opened_apps_turn = set()
             self._turn_verbs = set()
             self._turn_actions, self._repeat_blocked = [], []
             changes0 = getattr(self.ring, "changes", None)

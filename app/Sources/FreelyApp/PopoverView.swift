@@ -11,12 +11,18 @@ struct PopoverView: View {
     @FocusState var askFocused: Bool
     @State private var showShortcutsDrawer = false
     @State private var liveTip: String? = nil
+    @StateObject private var perms = PermissionsModel()
     @ViewState private var launchAtLogin = false
     @ViewState private var launchError: String? = nil
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             topCapsuleRow
+            modelSwitchPillRow
+            if !perms.accessibility || !perms.screen {
+                permissionReminderPill
+                    .transition(.opacity)
+            }
             capsuleInputBar
             if showShortcutsDrawer {
                 shortcutsDrawer
@@ -40,7 +46,7 @@ struct PopoverView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .frame(width: 360)
+        .frame(width: 376)
         .background {
             ZStack {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
@@ -56,10 +62,13 @@ struct PopoverView: View {
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .animation(.spring(response: 0.28, dampingFraction: 0.85), value: showShortcutsDrawer)
         .animation(.spring(response: 0.28, dampingFraction: 0.85), value: state.live)
+        .animation(.spring(response: 0.28, dampingFraction: 0.85), value: perms.accessibility)
+        .animation(.spring(response: 0.28, dampingFraction: 0.85), value: perms.screen)
         .environment(\.locale, Locale(identifier: state.appLanguage.rawValue))
         .id(state.appLanguage)
         .onAppear {
             askFocused = true
+            perms.poll()
             launchAtLogin = state.loginItem.isOn
             launchError = nil
             if state.current == nil && state.pendingText.isEmpty && !state.live && !state.listening {
@@ -68,6 +77,7 @@ struct PopoverView: View {
             }
         }
         .onDisappear {
+            perms.stopPolling()
             if !state.live && !state.listening {
                 state.overlay.model.microphoneOpen = false
                 if state.current == nil && state.pendingText.isEmpty && state.overlay.model.state == .listening {
@@ -83,6 +93,9 @@ struct PopoverView: View {
     // MARK: - Top Minimal Bar
 
     var statusInfo: (String, Color) {
+        if !perms.accessibility || !perms.screen {
+            return (L10n.string("Needs permission"), Color.orange)
+        }
         switch state.status {
         case .off: return (L10n.string("Not connected"), Color.secondary)
         case .connecting: return (L10n.string("Connecting"), Color.orange)
@@ -91,6 +104,39 @@ struct PopoverView: View {
             let s = state.menuBarActivity.displayLabel
             return s == .idle ? (L10n.string("Ready"), Color.green) : (s.word, Color.accentColor)
         }
+    }
+
+    var permissionReminderPill: some View {
+        let missingAX = !perms.accessibility
+        let message = missingAX
+            ? L10n.string("Accessibility permission needed to control mouse & keyboard")
+            : L10n.string("Screen Recording permission needed to see your screen")
+        let pane = missingAX ? "Privacy_Accessibility" : "Privacy_ScreenCapture"
+        return HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.shield.fill")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.orange)
+            Text(message)
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button {
+                PermissionsModel.open(pane)
+            } label: {
+                Text(L10n.string("Enable"))
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .frame(height: 24)
+                    .background(Capsule().fill(Color.accentColor))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.orange.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.orange.opacity(0.32), lineWidth: 0.75))
     }
 
     var topCapsuleRow: some View {
@@ -172,6 +218,91 @@ struct PopoverView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(L10n.string("Settings"))
         }
+    }
+
+    // MARK: - Quick Cloud / Local Model Switcher
+
+    var modelSwitchPillRow: some View {
+        let isLocal = state.isLocalMode
+        return HStack(spacing: 4) {
+            HStack(spacing: 0) {
+                Button {
+                    if isLocal || state.provider == "Demo" {
+                        state.setBrainModeLocal(false)
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "cloud.fill")
+                            .font(.system(size: 10.5, weight: .semibold))
+                        Text("\(L10n.string("Cloud")) · \(state.shortCloudLabel)")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(!isLocal && state.provider != "Demo" ? .white : P.ink)
+                    .padding(.leading, 10)
+                    .padding(.trailing, 4)
+                    .frame(maxWidth: .infinity, minHeight: 26, maxHeight: 26)
+                }
+                .buttonStyle(.plain)
+
+                Menu {
+                    ForEach(BrainLaunch.cloudBaseModels, id: \.id) { item in
+                        Button {
+                            state.switchCloudBaseModel(item.id)
+                        } label: {
+                            if !isLocal && state.provider == "CloudBase" && state.model == item.id {
+                                Label(item.displayName, systemImage: "checkmark")
+                            } else {
+                                Text(item.displayName)
+                            }
+                        }
+                    }
+                    Divider()
+                    Button(L10n.string("More cloud models in Settings…")) {
+                        openSettings()
+                    }
+                } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(!isLocal && state.provider != "Demo" ? .white.opacity(0.9) : P.ink2)
+                        .frame(width: 22, height: 26)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help(L10n.string("Pick CloudBase model"))
+            }
+            .background(
+                Capsule().fill(!isLocal && state.provider != "Demo" ? Color.accentColor : Color.clear)
+            )
+
+            Button {
+                if !isLocal {
+                    state.setBrainModeLocal(true)
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "cpu")
+                        .font(.system(size: 10.5, weight: .semibold))
+                    Text("\(L10n.string("Local")) · \(state.shortLocalLabel)")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .lineLimit(1)
+                }
+                .foregroundStyle(isLocal ? .white : P.ink)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 26, maxHeight: 26)
+                .background(
+                    Capsule().fill(isLocal ? Color.accentColor : Color.clear)
+                )
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(3)
+        .background(Capsule().fill(P.surface.opacity(0.65)))
+        .overlay(Capsule().stroke(Color.primary.opacity(0.09), lineWidth: 0.6))
+        .animation(.spring(response: 0.24, dampingFraction: 0.85), value: isLocal)
+        .animation(.spring(response: 0.24, dampingFraction: 0.85), value: state.model)
     }
 
     // MARK: - Capsule Input Bar

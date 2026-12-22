@@ -102,6 +102,9 @@ public struct InputArbiter: Sendable {
     /// window to the newest one before motion counts; 0 = any distance.
     /// Without locations on the events the count alone decides.
     public var minTravel = 0.0
+    /// Until this session time, untagged `flagsChanged` events are ignored
+    /// because macOS can synthesize them right after we post a modifier shortcut.
+    public var suppressFlagsUntil: Double = -.infinity
     private var moves: [(time: Double, x: Double?, y: Double?)] = []
     public private(set) var lastUserInput: Double?
     /// Modifier state from the last untagged `flagsChanged` event that
@@ -112,6 +115,10 @@ public struct InputArbiter: Sendable {
 
     public init(tolerance: PointerTolerance) {
         apply(tolerance)
+    }
+
+    public mutating func noteAgentModifier(at time: Double, window: Double = 0.35) {
+        suppressFlagsUntil = max(suppressFlagsUntil, time + window)
     }
 
     /// Use the motion rule of `t`. `.standard` is the rule above with its
@@ -125,10 +132,13 @@ public struct InputArbiter: Sendable {
 
     public mutating func observe(_ e: ObservedInput, agentBusy: Bool) -> Decision {
         if e.isOurs { return .ignore }
-        if e.kind == .flagsChanged, let f = e.flags {
-            let unchanged = f == lastFlags
-            lastFlags = f
-            if unchanged { return .ignore }
+        if e.kind == .flagsChanged {
+            if let f = e.flags {
+                let unchanged = f == lastFlags
+                lastFlags = f
+                if unchanged { return .ignore }
+            }
+            if e.time <= suppressFlagsUntil { return .ignore }
         }
         if e.kind == .keyDown, e.keyCode == Keys.escapeKeyCode {
             lastUserInput = e.time

@@ -669,3 +669,6 @@
 "Enable" = "Enable";
 "Recommended: turn this on so Freely starts automatically when your Mac boots." = "Recommended: turn this on so Freely starts automatically when your Mac boots.";
 "Enabled: Freely will open automatically when you log in." = "Enabled: Freely will open automatically when you log in.";
+"Needs permission" = "Needs permission";
+"Accessibility permission needed to control mouse & keyboard" = "Accessibility permission needed to control mouse & keyboard";
+"Screen Recording permission needed to see your screen" = "Screen Recording permission needed to see your screen";

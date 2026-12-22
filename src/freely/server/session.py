@@ -21,6 +21,7 @@ from ..audio.local_speech import LocalSpeechError, is_local
 from ..audio.stt import AudioTooLong, MissingSTTKey, make_stt, voice_stays_local
 from ..audio.utterance import clean_transcript, heard_speech, is_stop
 from ..brain import BrainConfig
+from ..brain.loop import REFUSED_STUCK
 from ..brain.prompt import BACKGROUND_HINT
 from ..commands import PIXELS
 from ..config import split_spec
@@ -170,6 +171,8 @@ def failure_message(result) -> str:
         text = f"已执行 {result.turns} 步但尚未完成，已自动停止"
     elif result.status == "timeout":
         text = "任务超时，已自动停止"
+    elif result.status == "stuck" and (result.error or "").startswith(REFUSED_STUCK):
+        text = "已停止：连续多轮规划的指令均被安全策略拦截（例如后台模式下不支持全局快捷键）"
     elif result.status == "stuck":
         text = "已停止：" + (reason or "连续重复相同动作")
     elif result.status == "stopped":
@@ -1264,6 +1267,8 @@ class Session:
             case "act":
                 self.idle()
                 self.validate_mode(self.mode)
+                if self.status == "Paused":
+                    await self.label("Listening")
 
                 async def act():
                     await self.fresh()

@@ -407,8 +407,8 @@ final class AppState: ObservableObject {
             d.set(Freely.defaultBrainURL, forKey: "brainURL")
         }
         localEndpointURL = d.string(forKey: "localBaseURL") ?? Self.configuredLocalBaseURL() ?? "http://127.0.0.1:18888/v1"
-        provider = d.string(forKey: "provider") ?? "OpenAI"
-        model = d.string(forKey: "model") ?? "gpt-6-luna"
+        provider = d.string(forKey: "provider") ?? "CloudBase"
+        model = d.string(forKey: "model") ?? "cloudbase/deepseek-v4.1-flash-1017"
         driveConsent = d.bool(forKey: "driveConsent")
         confirmRisky = d.object(forKey: "confirmRisky") as? Bool ?? true
         let storedCountdown = d.object(forKey: "countdown") as? Int ?? 3
@@ -483,6 +483,31 @@ final class AppState: ObservableObject {
     var providerSpec: String { BrainLaunch.spec(provider: provider, model: model) }
     var isLocalMode: Bool { provider.lowercased() == "local" }
 
+    var shortCloudLabel: String {
+        if !isLocalMode && provider != "Demo" {
+            return BrainLaunch.shortModelLabel(provider: provider, model: model)
+        }
+        let savedCloud = defaults.string(forKey: "lastCloudProvider") ?? "CloudBase"
+        let savedModel = defaults.string(forKey: "lastCloudModel") ?? BrainLaunch.provider(named: savedCloud).defaultModel
+        return BrainLaunch.shortModelLabel(provider: savedCloud, model: savedModel)
+    }
+
+    var shortLocalLabel: String {
+        if isLocalMode {
+            return BrainLaunch.shortModelLabel(provider: "Local", model: model)
+        }
+        let saved = defaults.string(forKey: "lastLocalModel") ?? localModels.first ?? "Qwen4"
+        return BrainLaunch.shortModelLabel(provider: "Local", model: saved)
+    }
+
+    func switchCloudBaseModel(_ modelId: String) {
+        provider = "CloudBase"
+        model = modelId
+        defaults.set("CloudBase", forKey: "lastCloudProvider")
+        defaults.set(modelId, forKey: "lastCloudModel")
+        brainSettingsChanged()
+    }
+
     private static func configuredLocalBaseURL() -> String? {
         let path = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/freely/config.toml").path
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return nil }
@@ -526,7 +551,7 @@ final class AppState: ObservableObject {
             let savedCloud = defaults.string(forKey: "lastCloudProvider")
             let fallbackCloud = (savedCloud != nil && savedCloud != "Local" && savedCloud != "Demo")
                 ? savedCloud!
-                : (BrainLaunch.providers.first { $0.keyAccount.map { keyIsSaved($0) } == true }?.name ?? "OpenAI")
+                : "CloudBase"
             provider = fallbackCloud
             let savedModel = defaults.string(forKey: "lastCloudModel")
             model = (savedModel?.isEmpty == false && savedCloud == fallbackCloud)
@@ -834,8 +859,28 @@ final class AppState: ObservableObject {
         return "\(p.name) needs a key. Paste it in Settings > Models."
     }
 
-    var current: TaskRecord? { tasks.first { $0.state == "active" } }
-    var recent: [TaskRecord] { Array(tasks.filter { $0.state != "active" }.prefix(3)) }
+    var current: TaskRecord? {
+        guard let i = TaskBook.activeIndex(session: brainSession, in: tasks) else { return nil }
+        return tasks[i]
+    }
+    var recent: [TaskRecord] {
+        let activeID = current?.id
+        return Array(tasks.filter { $0.id != activeID }.prefix(3))
+    }
+
+    private func settleOrphanTasks(keeping sessionID: String? = nil) {
+        let prefix = sessionID.map { TaskBook.run(session: $0, task: "") }
+        let now = Date()
+        var changed = false
+        for i in tasks.indices {
+            guard tasks[i].state == "active" || tasks[i].state == "queued" else { continue }
+            if let prefix, tasks[i].run?.hasPrefix(prefix) ?? false { continue }
+            tasks[i].state = "stopped"
+            if tasks[i].ended == nil { tasks[i].ended = now }
+            changed = true
+        }
+        if changed { HistoryStore.save(tasks, session: sessionID) }
+    }
 
     // MARK: - Session
 
@@ -845,6 +890,7 @@ final class AppState: ObservableObject {
     func connect() {
         let attempt = UUID()
         connectionAttempt = attempt
+        settleOrphanTasks(keeping: nil)
         session?.close()
         session = nil
         brainReportsVoiceLocal = nil  // the next brain says for itself
@@ -1110,6 +1156,9 @@ final class AppState: ObservableObject {
     func stop() {
         pendingText.removeAll()  // a request still waiting for the brain is dropped too
         session?.userStop()
+        if session == nil || status != .connected {
+            settleOrphanTasks(keeping: nil)
+        }
         if !listening && !live {
             overlay.model.microphoneOpen = false
             overlay.model.set(state: .idle, text: "")
@@ -1342,8 +1391,14 @@ enum HistoryStore {
         return dir.appendingPathComponent("history.json")
     }
     static func load() -> [TaskRecord] {
-        guard enabled, let d = try? Data(contentsOf: url) else { return [] }
-        return (try? JSONDecoder().decode([TaskRecord].self, from: d)) ?? []
+        guard enabled, let d = try? Data(contentsOf: url),
+              var decoded = try? JSONDecoder().decode([TaskRecord].self, from: d) else { return [] }
+        let now = Date()
+        for i in decoded.indices where decoded[i].state == "active" || decoded[i].state == "queued" {
+            decoded[i].state = "stopped"
+            if decoded[i].ended == nil { decoded[i].ended = now }
+        }
+        return decoded
     }
     static func save(_ t: [TaskRecord], session: String?) {
         guard enabled else { return }
@@ -1354,7 +1409,7 @@ enum HistoryStore {
 /// Permission checks; none of these prompt.
 final class PermissionsModel: ObservableObject {
     @Published var screen = CGPreflightScreenCaptureAccess()
-    @Published var accessibility = AXIsProcessTrusted()
+    @Published var accessibility = AXIsProcessTrusted() && CGPreflightPostEventAccess()
     // Microphone state lives in MicrophonePermission (FreelyClient/Audio.swift).
     private var timer: Timer?
 
@@ -1369,11 +1424,11 @@ final class PermissionsModel: ObservableObject {
     }
     func refresh() {
         screen = CGPreflightScreenCaptureAccess()
-        accessibility = AXIsProcessTrusted()
+        accessibility = AXIsProcessTrusted() && CGPreflightPostEventAccess()
     }
     /// Accessibility, Screen Recording and Microphone are all allowed (no prompt).
     static var allGranted: Bool {
-        AXIsProcessTrusted() && CGPreflightScreenCaptureAccess()
+        AXIsProcessTrusted() && CGPreflightPostEventAccess() && CGPreflightScreenCaptureAccess()
             && AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
     }
     static func open(_ pane: String) {

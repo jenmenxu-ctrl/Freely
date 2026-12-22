@@ -49,8 +49,10 @@ import Testing
         let e = executor(.background, opens: opens)
         e.defaultHandler = { _ in URL(fileURLWithPath: "/Applications/Browser.app") }
         e.runningPID = { $0 == "/Applications/Browser.app" ? 4242 : nil }
-        #expect(e.execute(.open(target: "https://example.com"), mapping: nil).ok)
+        #expect(e.execute(.open(target: "@bg https://example.com"), mapping: nil).ok)
         #expect(e.lastPID == 4242 && opens.calls.first?.1 == false)
+        #expect(e.execute(.open(target: "https://example.com"), mapping: nil).ok)
+        #expect(opens.calls.last?.1 == true)
     }
 
     @Test func privateLinksRequireTheBoundBrowser() throws {
@@ -112,12 +114,14 @@ import Testing
         var out = executor(.dryRun, opens: opens).execute(.open(target: "Safari"), mapping: nil)
         #expect(out.ok && out.via == "dry-run" && out.observed["open"] == "app" && out.planned.isEmpty)
         #expect(opens.calls.isEmpty)
-        // Background opens without bringing it forward; drive brings it forward.
+        // `@bg ` opens silently without bringing the app forward; regular interactive `open` activates it.
+        out = executor(.background, opens: opens).execute(.open(target: "@bg Safari"), mapping: nil)
+        #expect(out.ok && out.via == "workspace")
         out = executor(.background, opens: opens).execute(.open(target: "Safari"), mapping: nil)
         #expect(out.ok && out.via == "workspace")
         out = executor(.drive, opens: opens).execute(.open(target: "downloads"), mapping: nil)
         #expect(out.ok && out.observed["open"] == "folder")
-        #expect(opens.calls.map(\.1) == [false, true])
+        #expect(opens.calls.map(\.1) == [false, true, true])
         // Not found, in every mode, and no event is ever posted (Guide refuses
         // before it even looks the name up).
         for mode in InputMode.allCases {
@@ -125,7 +129,7 @@ import Testing
             let miss = e.execute(.open(target: "Nonexistent"), mapping: nil)
             #expect(!miss.ok && miss.error == (mode == .guide ? Executor.guideRefusal : "open_not_found") && e.postedCount == 0)
         }
-        #expect(opens.calls.count == 2)
+        #expect(opens.calls.count == 3)
     }
 
     /// Background mode stopped on step 1 with `no_target_app`: `open "Safari"`
@@ -141,9 +145,16 @@ import Testing
         // A folder opens in Finder and names no app to type into.
         #expect(e.execute(.open(target: "downloads"), mapping: nil).ok)
         #expect(e.lastPID == 4242)
-        // An app that is not running yet (still launching) changes nothing.
+        // An app that is not running yet (still launching): keys wait for it
+        // instead of going to the previously targeted app (upstream 7b05b12).
         e.runningPID = { _ in nil }
-        #expect(e.execute(.open(target: "Safari"), mapping: nil).ok && e.lastPID == 4242)
+        e.launchWait = 0.08
+        #expect(e.execute(.open(target: "Safari"), mapping: nil).ok)
+        #expect(e.lastPID == nil && e.launchingPath == "/Applications/Safari.app")
+        #expect(e.targetPID(at: nil) == nil)
+        // Once it appears in the running list, keys target it automatically.
+        e.runningPID = { $0 == "/Applications/Safari.app" ? 5151 : nil }
+        #expect(e.execute(.open(target: "Safari"), mapping: nil).ok && e.lastPID == 5151 && e.launchingPath == nil)
         // Dry-run and drive never retarget this way.
         for mode in [InputMode.dryRun, .drive] {
             let other = executor(mode, opens: opens)

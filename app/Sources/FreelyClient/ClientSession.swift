@@ -262,6 +262,9 @@ public final class ClientSession {
                 events.log("input tap unavailable; user takeover detection is off")
             }
             tap = t
+            (executor.poster as? CGEventPoster)?.onModifierPosted = { [weak self] in
+                self?.tap?.noteAgentModifier()
+            }
         } else {
             events.log("input tap off for this session")
         }
@@ -744,6 +747,11 @@ public final class ClientSession {
                 planning = l.label == "Thinking" || l.label == "Working"
                 if l.label == "Paused" || l.label == "Listening" {
                     takeoverPending = false
+                    if l.label == "Listening", stopped,
+                       (tap?.arbiter.idleFor(now: clock.now()) ?? .infinity) >= 1.5 {
+                        stopped = false
+                        tap?.resetKillSwitch()
+                    }
                     halt(nack: nil)
                 }
                 overlay?.model.setLabel(l.label, detail: l.detail)

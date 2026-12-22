@@ -151,7 +151,7 @@ public final class MicStreamer {
             _ = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,
                                      &id, UInt32(MemoryLayout<UInt32>.size))
         }
-        let fmt = input.outputFormat(forBus: 0)
+        let fmt = Self.tapFormat(hardware: input.inputFormat(forBus: 0), node: input.outputFormat(forBus: 0))
         converter = PCMConverter(from: fmt)
         input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buf, _ in self?.handle(buf) }
         do {
@@ -163,6 +163,11 @@ public final class MicStreamer {
             throw error
         }
         running = true
+    }
+
+    /// Use the input hardware's own format to avoid 44.1 vs 48 kHz installTap crashes (upstream #1207).
+    static func tapFormat(hardware: AVAudioFormat, node: AVAudioFormat) -> AVAudioFormat {
+        hardware.sampleRate > 0 && hardware.channelCount > 0 ? hardware : node
     }
 
     public func stop() {

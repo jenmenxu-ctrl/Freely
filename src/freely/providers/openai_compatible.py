@@ -180,8 +180,8 @@ def create(model: str, config, vendor: str = "openai-compatible") -> OpenAICompa
     key_vendor = vendor if vendor in config.key_envs else "openai-compatible"
     base_url = config.base_url(vendor)
     think_off = is_ollama(vendor, base_url) and not config.ollama_think(model)
-    ark_think_off = vendor == "ark" and model.lower().startswith("deepseek")
-    return OpenAICompatibleProvider(
+    ark_think_off = vendor in ("ark", "cloudbase") and ("deepseek" in model.lower() or "hy" in model.lower())
+    provider_obj = OpenAICompatibleProvider(
         model,
         config.api_key(key_vendor),
         base_url,
@@ -190,3 +190,6 @@ def create(model: str, config, vendor: str = "openai-compatible") -> OpenAICompa
         ark_think_off=ark_think_off,
         reasoning_effort=config.reasoning_effort,
     )
+    if vendor == "cloudbase":
+        provider_obj.coordinate_space = "norm1000"
+    return provider_obj

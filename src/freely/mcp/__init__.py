@@ -23,11 +23,13 @@ Mode = Literal["dry-run", "background", "drive", "guide"]
 
 class LocalHTTP(FastMCP):
     def streamable_http_app(self):
-        token = os.environ.get("FREELY_MCP_TOKEN", "")
+        token = os.environ.get("FREELY_MCP_TOKEN", "").strip()
+        app = super().streamable_http_app()
+        if not token:
+            return app
         if len(token) < 32 or not token.isascii() or not token.isprintable() or " " in token:
             raise ValueError("Set FREELY_MCP_TOKEN to a random token (32+ printable ASCII characters, no spaces)")
         expected = ("Bearer " + token).encode()
-        app = super().streamable_http_app()
 
         def authenticate(next_app):
             async def handle(scope, receive, send):

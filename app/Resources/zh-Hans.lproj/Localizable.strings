@@ -712,3 +712,15 @@
 "Enable" = "立即开启";
 "Recommended: turn this on so Freely starts automatically when your Mac boots." = "推荐开启：开机后自动在菜单栏就绪，不用每次手动打开。";
 "Enabled: Freely will open automatically when you log in." = "已开启：每次登录 Mac 时会自动在菜单栏启动 Freely。";
+"Needs permission" = "缺少权限";
+"Accessibility permission needed to control mouse & keyboard" = "缺少辅助功能权限，无法控制鼠标和键盘";
+"Screen Recording permission needed to see your screen" = "缺少屏幕录制权限，无法查看实时画面";
+"Cloud" = "云端";
+"Local" = "本地";
+"More cloud models in Settings…" = "前往设置查看更多云端模型…";
+"Pick CloudBase model" = "选择腾讯免费云端模型";
+"Preset" = "推荐模型";
+"Gateway" = "本地网桥";
+"Local Magpie (127.0.0.1:3425) · No API key needed" = "已连通本机 Magpie（127.0.0.1:3425）· 免填密钥";
+"Connected directly to local Magpie gateway (127.0.0.1:3425) using your free CloudBase tokens." = "已直连本机 Magpie 10 亿免费额度网关（127.0.0.1:3425），无需配置密钥即可秒切。";
+"Local Magpie gateway (127.0.0.1:3425) with 1B free Tencent tokens, no key needed" = "本机 Magpie 网关（127.0.0.1:3425）10 亿免费额度，免填密钥";

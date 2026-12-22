@@ -15,8 +15,17 @@ public final class UserInputTap {
     public private(set) var arbiter = InputArbiter()
     public private(set) var error: String?
     let clock: SessionClock
+    private let modLock = NSLock()
+    private var suppressFlagsUntil: Double = -.infinity
     var tap: CFMachPort?
     var source: CFRunLoopSource?
+
+    public func noteAgentModifier(window: Double = 0.35) {
+        let until = clock.now() + window
+        modLock.withLock {
+            suppressFlagsUntil = max(suppressFlagsUntil, until)
+        }
+    }
 
     public init(clock: SessionClock) { self.clock = clock }
 
@@ -65,6 +74,10 @@ public final class UserInputTap {
     @discardableResult
     public func handle(_ input: ObservedInput) -> InputArbiter.Decision {
         if input.kind == .keyDown, input.keyCode == 53, !input.isOurs { onEscape?() }
+        let until = modLock.withLock { suppressFlagsUntil }
+        if until > arbiter.suppressFlagsUntil {
+            arbiter.suppressFlagsUntil = until
+        }
         let d = arbiter.observe(input, agentBusy: agentBusy())
         if d != .ignore { onDecision?(d, input) }
         return d
